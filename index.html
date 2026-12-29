@@ -12,7 +12,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     #gameCanvas, .tbtn { touch-action: none; }
-    button, .pill, .qopt, .btn-main, .audio-btn, .diff-btn, .scr-tile, .wb-item, .pause-btn {
+    button, .pill, .qopt, .btn-main, .audio-btn, .diff-btn, .scr-tile, .wb-item, .pause-btn, .fs-top-btn {
       touch-action: manipulation;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -31,11 +31,18 @@
       display: flex; justify-content: space-between; align-items: center;
       pointer-events: none; z-index: 30;
     }
+    .hud-left { display: flex; gap: 8px; align-items: center; pointer-events: auto; }
     .coin-pill {
-      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900;
       border: 2px solid rgba(255,255,255,0.65); background: rgba(15,23,42,0.55); color: #facc15;
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     }
+    .fs-top-btn {
+      padding: 6px 11px; border-radius: 999px; font-size: 11px; font-weight: 900;
+      border: 2px solid rgba(255,255,255,0.75); background: rgba(15,23,42,0.55); color: #fff;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .fs-top-btn:active { background: rgba(250,204,21,0.85); color: #0f172a; }
     .pause-btn {
       pointer-events: auto;
       width: 44px; height: 44px; border-radius: 14px;
@@ -47,13 +54,13 @@
     .pause-btn:active { background: rgba(250,204,21,0.85); color: #0f172a; }
 
     #assetWarn {
-      position: fixed; top: 44px; left: 10px; z-index: 25;
+      position: fixed; top: 48px; left: 10px; z-index: 25;
       background: rgba(245, 158, 11, 0.94); color: #0f172a;
       font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
       border: 1.5px solid #0f172a; pointer-events: none; display: none;
     }
 
-    /* Cleaner, Translucent Touch Controls (Basketball Battle style) */
+    /* Cleaner, Translucent Touch Controls */
     .touch-controls {
       position: fixed; bottom: 14px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-end;
@@ -127,7 +134,13 @@
     .pill.green { background: #22c55e; }
 
     /* Quiz Modal */
-    .quiz-clue { font-size: 16px; font-weight: 800; color: #0f172a; margin: 10px 0 12px; line-height: 1.35; }
+    .quiz-benefit {
+      font-size: 12px; font-weight: 800; color: #0369a1;
+      background: #e0f2fe; border: 1.5px solid #0284c7;
+      border-radius: 10px; padding: 5px 10px; margin: 6px 0 8px;
+      display: inline-block;
+    }
+    .quiz-clue { font-size: 16px; font-weight: 800; color: #0f172a; margin: 6px 0 12px; line-height: 1.35; }
     .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .qopt {
       padding: 10px; border-radius: 10px; border: 2.5px solid #0f172a;
@@ -138,14 +151,14 @@
     .qopt.wrong { background: #ef4444; color: #fff; }
     .quiz-badge {
       display: inline-block; padding: 4px 12px; border-radius: 999px;
-      font-size: 11px; font-weight: 900; border: 2px solid #0f172a; margin-bottom: 6px;
+      font-size: 11px; font-weight: 900; border: 2px solid #0f172a; margin-bottom: 4px;
     }
     .quiz-mode-tag {
       display: inline-block; padding: 3px 9px; border-radius: 999px; margin-left: 6px;
       font-size: 10px; font-weight: 900; background: #e0e7ff; color: #3730a3; border: 1.5px solid #0f172a;
     }
     .audio-btn {
-      margin-bottom: 8px; padding: 5px 12px; border-radius: 999px;
+      margin-bottom: 6px; padding: 5px 12px; border-radius: 999px;
       border: 2px solid #0f172a; background: #e0f2fe; color: #0369a1;
       font-size: 12px; font-weight: 800;
     }
@@ -177,9 +190,12 @@
 
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Minimalist Top HUD (Pause button + Coins) -->
+  <!-- Minimalist Top HUD (Coins + Fullscreen + Pause) -->
   <div class="hud-top">
-    <div class="coin-pill" id="coinDisplay">● 0</div>
+    <div class="hud-left">
+      <div class="coin-pill" id="coinDisplay">● 0</div>
+      <button class="fs-top-btn" id="fsBtn" type="button">⛶ FULLSCREEN</button>
+    </div>
     <button class="pause-btn" id="pauseBtn" type="button" aria-label="Pause">❚❚</button>
   </div>
 
@@ -225,7 +241,7 @@
         <button class="pill" id="sfxBtn" type="button">🔊 SFX ON</button>
         <button class="pill" id="beatBtn" type="button">♪ BEAT OFF</button>
         <button class="pill yellow" id="quizBtn" type="button">⚡ QUIZ (Q)</button>
-        <button class="pill yellow" id="fsBtn" type="button">⛶ FULLSCREEN</button>
+        <button class="pill yellow" id="fsBtnPause" type="button">⛶ FULLSCREEN</button>
         <button class="pill green" id="pauseWbBtn" type="button">📖 WORD BOOK</button>
         <button class="pill red" id="menuBtn" type="button">🏠 MENÚ</button>
       </div>
@@ -275,6 +291,7 @@
         <span class="quiz-badge" id="quizBadge">POWER-UP</span>
         <span class="quiz-mode-tag" id="quizModeTag">QUIZ</span>
       </div>
+      <div class="quiz-benefit" id="quizBenefit">¡Acierta para conseguir el premio!</div><br />
       <button class="audio-btn" id="speakBtn" type="button">🔊 Listen again</button>
       <div class="quiz-clue" id="quizClue">Loading...</div>
       <div id="quizBody"></div>
@@ -309,20 +326,26 @@
     });
   }
 
-  // --- Fullscreen ---
-  const fsBtn = document.getElementById('fsBtn');
-  onTap(fsBtn, () => {
+  // --- Fullscreen (top bar & pause menu) ---
+  function toggleFullscreen() {
     const el = document.documentElement;
+    const fsBtn = document.getElementById('fsBtn');
+    const fsBtnP = document.getElementById('fsBtnPause');
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      if (el.requestFullscreen) { el.requestFullscreen().catch(() => {}); fsBtn.textContent = '✕ EXIT'; }
-      else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); fsBtn.textContent = '✕ EXIT'; }
-      else { showBanner('iPad: Compartir → Añadir a inicio'); }
+      if (el.requestFullscreen) { el.requestFullscreen().catch(() => {}); }
+      else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
+      else { showBanner('iPad: Compartir → Añadir a inicio'); return; }
+      fsBtn.textContent = '✕ SALIR';
+      fsBtnP.textContent = '✕ SALIR';
     } else {
       if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
       else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       fsBtn.textContent = '⛶ FULLSCREEN';
+      fsBtnP.textContent = '⛶ FULLSCREEN';
     }
-  });
+  }
+  onTap(document.getElementById('fsBtn'), toggleFullscreen);
+  onTap(document.getElementById('fsBtnPause'), toggleFullscreen);
 
   // --- Resize ---
   let W = 960, H = 540, FLOOR_Y = 420;
@@ -338,9 +361,14 @@
   window.addEventListener('resize', resize);
   resize();
 
-  // --- External PNG Sprites ---
-  const sprites = { player: new Image(), rival: new Image() };
-  let pLoaded = false, rLoaded = false;
+  // --- External PNG Sprites (main players + sideline coaches/teammates) ---
+  const sprites = {
+    player: new Image(),
+    rival: new Image(),
+    coachP1: new Image(),
+    coachP2: new Image()
+  };
+  let pLoaded = false, rLoaded = false, c1Loaded = false, c2Loaded = false;
   const assetWarn = document.getElementById('assetWarn');
   function updateAssetWarn() {
     assetWarn.style.display = (pLoaded && rLoaded) ? 'none' : 'block';
@@ -349,8 +377,14 @@
   sprites.player.onerror = () => { pLoaded = false; updateAssetWarn(); };
   sprites.rival.onload = () => { rLoaded = true; updateAssetWarn(); };
   sprites.rival.onerror = () => { rLoaded = false; updateAssetWarn(); };
+  sprites.coachP1.onload = () => { c1Loaded = true; };
+  sprites.coachP1.onerror = () => { c1Loaded = false; };
+  sprites.coachP2.onload = () => { c2Loaded = true; };
+  sprites.coachP2.onerror = () => { c2Loaded = false; };
   sprites.player.src = 'assets/player.png';
   sprites.rival.src = 'assets/rival.png';
+  sprites.coachP1.src = 'assets/coach_p1.png';
+  sprites.coachP2.src = 'assets/coach_p2.png';
 
   // --- Realistic Audio (Web Audio API + Filtered Noise) ---
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
@@ -502,14 +536,12 @@
     });
   }
   onTap(document.getElementById('openWbBtn'), () => {
-    wbReturnTo = 'menu';
-    renderWordBook();
+    wbReturnTo = 'menu'; renderWordBook();
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('wbOverlay').classList.remove('hidden');
   });
   onTap(document.getElementById('pauseWbBtn'), () => {
-    wbReturnTo = 'pause';
-    renderWordBook();
+    wbReturnTo = 'pause'; renderWordBook();
     document.getElementById('pauseOverlay').classList.add('hidden');
     document.getElementById('wbOverlay').classList.remove('hidden');
   });
@@ -556,22 +588,20 @@
   let banner = ''; let bannerTimer = 0;
   let netSwingL = 0, netSwingR = 0;
   let rimBounceL = 0, rimBounceR = 0;
-  let cheerL = 0, cheerR = 0; // Sideline teammates cheering!
+  let cheerL = 0, cheerR = 0;
   let currentVocab = null;
   let lastShotValue = 2;
   let lastShooter = null;
   let bonusCtx = null;
   let pendingBonus = null;
-  let nextPossession = null; // Give ball to the team that conceded the basket!
+  let nextPossession = null;
 
-  // Smooth Camera Zoom
   let camZoom = 1, targetZoom = 1;
   let camX = 0, camY = 0, targetCamX = 0, targetCamY = 0;
 
   let chargingP1 = false, chargeValP1 = 0, chargeDirP1 = 1;
   let chargingP2 = false, chargeValP2 = 0, chargeDirP2 = 1;
 
-  // Ambient moving clouds & birds
   const clouds = [
     { x: 0.14, y: 70, s: 1.0, spd: 0.0045 },
     { x: 0.48, y: 52, s: 0.78, spd: 0.003 },
@@ -725,7 +755,6 @@
     sfx.jump();
   }
 
-  // Pause Controls
   function openPause() {
     if (mode !== 'play') return;
     mode = 'pause';
@@ -826,21 +855,15 @@
     p1.x = W * 0.26; p1.y = FLOOR_Y; p1.vx = 0; p1.vy = 0; p1.freeze = 0; p1.spin = 0; p1.pickupCd = 0; p1.stealCd = 0; p1.feintT = 0; p1.feintCd = 0; p1.dunking = false; p1.landSquash = 0; p1.celebrate = 0; p1.facing = 1;
     p2.x = W * 0.74; p2.y = FLOOR_Y; p2.vx = 0; p2.vy = 0; p2.freeze = 0; p2.spin = 0; p2.pickupCd = 0; p2.stealCd = 0; p2.feintT = 0; p2.feintCd = 0; p2.shootCd = 0.8; p2.dunking = false; p2.landSquash = 0; p2.celebrate = 0; p2.facing = -1;
 
-    // Give possession to the team that just conceded the basket!
     if (nextPossession === 'p1') {
-      ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0;
-      lastOwner = p1;
+      ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p1;
     } else if (nextPossession === 'p2') {
-      ball.owner = p2; ball.x = p2.x - 28; ball.y = p2.y - 44; ball.vx = 0; ball.vy = 0;
-      lastOwner = p2;
+      ball.owner = p2; ball.x = p2.x - 28; ball.y = p2.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p2;
     } else {
-      ball.x = W * 0.5; ball.y = FLOOR_Y - 130; ball.vx = 0; ball.vy = -120; ball.owner = null;
-      lastOwner = null;
+      ball.x = W * 0.5; ball.y = FLOOR_Y - 130; ball.vx = 0; ball.vy = -120; ball.owner = null; lastOwner = null;
     }
     ball.rimHitCd = 0; ball.boardHitCd = 0; ball.squash = 0; ball.trail = [];
-    shotClock = 12;
-    pendingBonus = null;
-    chargingP1 = false; chargingP2 = false;
+    shotClock = 12; pendingBonus = null; chargingP1 = false; chargingP2 = false;
   }
 
   onTap(document.getElementById('start1pBtn'), () => startGame(false));
@@ -905,15 +928,20 @@
     currentVocab = pickNextVocab();
 
     const badge = document.getElementById('quizBadge');
+    const benefit = document.getElementById('quizBenefit');
     if (bonusCtx) {
-      badge.textContent = `⭐ BASKET BONUS x2 (+${bonusCtx.basePts} EXTRA!)`;
+      badge.textContent = `⭐ BONUS x2 (+${bonusCtx.basePts} EXTRA)`;
       badge.style.background = '#facc15';
+      benefit.textContent = '¡Acierta para duplicar los puntos de tu canasta!';
     } else if (type === 'freeze') {
-      badge.textContent = '❄️ FREEZE RIVAL'; badge.style.background = '#38bdf8';
+      badge.textContent = '❄️ CONGELA'; badge.style.background = '#38bdf8';
+      benefit.textContent = '¡Acierta para CONGELAR al rival 5 segundos en un bloque de hielo!';
     } else if (type === 'speed') {
-      badge.textContent = '⚡ SPEED BOOST'; badge.style.background = '#facc15';
+      badge.textContent = '⚡ TURBO'; badge.style.background = '#facc15';
+      benefit.textContent = '¡Acierta para correr mucho más rápido con chispas en los pies!';
     } else {
-      badge.textContent = '🔥 FIRE DUNK'; badge.style.background = '#fb923c';
+      badge.textContent = '🔥 FUEGO x3'; badge.style.background = '#fb923c';
+      benefit.textContent = '¡Acierta para encender el balón y que tus canastas valgan 3 puntos!';
     }
 
     const modes = ['mc', 'listen', 'tf', 'scramble'];
@@ -1004,9 +1032,15 @@
   function spawnOrb() {
     const types = ['freeze', 'fire', 'speed'];
     const type = types[Math.floor(Math.random() * types.length)];
-    if (type === 'freeze') orbs.push({ type, x: W * (0.2 + Math.random() * 0.6), y: -25, vx: (Math.random() - 0.5) * 40, vy: 115, life: 8, phase: 0 });
-    else if (type === 'fire') { const fy = FLOOR_Y - 150 - Math.random() * 55; orbs.push({ type, x: W * (0.25 + Math.random() * 0.5), y: fy, baseY: fy, vx: 0, vy: 0, life: 9, phase: Math.random() * 6 }); }
-    else { const fromLeft = Math.random() < 0.5; orbs.push({ type, x: fromLeft ? -25 : W + 25, y: FLOOR_Y - 95 - Math.random() * 45, vx: fromLeft ? 210 : -210, vy: 0, life: 7, phase: 0 }); }
+    if (type === 'freeze') {
+      orbs.push({ type, x: W * (0.24 + Math.random() * 0.52), y: -25, vx: (Math.random() - 0.5) * 30, vy: 85, life: 10, phase: 0 });
+    } else if (type === 'fire') {
+      const fy = FLOOR_Y - 125 - Math.random() * 35;
+      orbs.push({ type, x: W * (0.28 + Math.random() * 0.44), y: fy, baseY: fy, vx: 0, vy: 0, life: 11, phase: Math.random() * 6 });
+    } else {
+      const fromLeft = Math.random() < 0.5;
+      orbs.push({ type, x: fromLeft ? -25 : W + 25, y: FLOOR_Y - 88 - Math.random() * 30, vx: fromLeft ? 150 : -150, vy: 0, life: 9, phase: 0 });
+    }
   }
 
   // --- Update Loop ---
@@ -1015,7 +1049,6 @@
     const rawDt = Math.min((now - lastT) / 1000, 0.05);
     lastT = now;
 
-    // Ambient sky always gently drifts
     clouds.forEach(c => { c.x += c.spd * rawDt; if (c.x > 1.15) c.x = -0.15; });
     birds.forEach(b => { b.x += b.spd * rawDt; if (b.x > 1.1) b.x = -0.1; });
 
@@ -1026,7 +1059,6 @@
     }
     if (mode === 'play') update(dt, rawDt);
 
-    // Smooth camera zoom interpolation
     camZoom += (targetZoom - camZoom) * Math.min(1, rawDt * 6);
     camX += (targetCamX - camX) * Math.min(1, rawDt * 6);
     camY += (targetCamY - camY) * Math.min(1, rawDt * 6);
@@ -1048,23 +1080,18 @@
     if (ball.boardHitCd > 0) ball.boardHitCd = Math.max(0, ball.boardHitCd - dt);
     if (ball.squash > 0) ball.squash = Math.max(0, ball.squash - rawDt * 6);
 
-    // Dynamic zoom on dunks or final 5 seconds
     if (slowMoTimer > 0) {
       targetZoom = 1.16;
       targetCamX = (lastShooter === 'p1' ? rightHoopX() : leftHoopX()) - W * 0.5;
       targetCamY = hoopY() - H * 0.45;
     } else if (!overtime && matchTime <= 5 && matchTime > 0) {
-      targetZoom = 1.07;
-      targetCamX = (ball.x - W * 0.5) * 0.35;
-      targetCamY = 0;
+      targetZoom = 1.07; targetCamX = (ball.x - W * 0.5) * 0.35; targetCamY = 0;
     } else {
       targetZoom = 1; targetCamX = 0; targetCamY = 0;
     }
 
-    // Scoring celebration + delayed bonus quiz
     if (pendingBonus) {
       pendingBonus.timer -= rawDt;
-      // Scorer jumps in joy!
       const scorer = pendingBonus.who === 'p1' ? p1 : p2;
       if (scorer.grounded && scorer.celebrate > 0) {
         scorer.vy = -360; scorer.grounded = false; spawnDust(scorer.x, FLOOR_Y, 4);
@@ -1151,6 +1178,8 @@
       p1.vx = 0;
       if (keys['KeyA'] || keys['ArrowLeft']) { p1.vx = -spd; p1.facing = -1; }
       if (keys['KeyD'] || keys['ArrowRight']) { p1.vx = spd; p1.facing = 1; }
+    } else {
+      p1.vx = 0;
     }
 
     if (p2.freeze <= 0) {
@@ -1186,15 +1215,44 @@
           spawnDust(p2.x, FLOOR_Y, 4); sfx.jump();
         }
       }
+    } else {
+      p2.vx = 0;
     }
 
+    // Player physics + foot dust + Turbo sparks + Fire flames
     [p1, p2].forEach(p => {
       const wasAir = !p.grounded;
       p.x += p.vx * dt; p.vy += 1500 * dt; p.y += p.vy * dt;
       if (Math.abs(p.vx) > 20 && p.grounded) {
         p.runPhase += dt * 14;
         if (Math.random() < 0.22) spawnDust(p.x - p.facing * 12, FLOOR_Y, 1);
+        // Turbo electric sparks!
+        if (p.speed > 0 && Math.random() < 0.7) {
+          particles.push({
+            x: p.x - p.facing * (10 + Math.random() * 14),
+            y: FLOOR_Y - 4 - Math.random() * 16,
+            vx: -p.facing * (60 + Math.random() * 80),
+            vy: -40 - Math.random() * 80,
+            size: 4 + Math.random() * 3,
+            color: Math.random() < 0.5 ? '#fef08a' : '#38bdf8',
+            life: 0.22 + Math.random() * 0.12
+          });
+        }
       }
+      // Fire flames rising off player when On Fire or Fire Power-Up active!
+      const isHotP = p.fire > 0 || (p === p1 && streak.p1 >= 3) || (p === p2 && streak.p2 >= 3);
+      if (isHotP && Math.random() < 0.65) {
+        particles.push({
+          x: p.x + (Math.random() - 0.5) * 44,
+          y: p.y - 20 - Math.random() * 65,
+          vx: (Math.random() - 0.5) * 35,
+          vy: -80 - Math.random() * 90,
+          size: 6 + Math.random() * 5,
+          color: Math.random() < 0.45 ? '#fef08a' : (Math.random() < 0.5 ? '#fb923c' : '#ef4444'),
+          life: 0.35 + Math.random() * 0.2
+        });
+      }
+
       if (p.y >= FLOOR_Y) {
         p.y = FLOOR_Y; p.vy = 0; p.grounded = true; p.dunking = false;
         if (wasAir) { p.landSquash = 1; spawnDust(p.x, FLOOR_Y, 6); }
@@ -1209,8 +1267,8 @@
       ball.y = o.y - 44 - feintLift + Math.sin(performance.now() * 0.015) * 10;
       ball.rot += o.vx * dt * 0.03; ball.trail = [];
       const isHot = (o === p1 && (p1.fire > 0 || streak.p1 >= 3)) || (o === p2 && streak.p2 >= 3);
-      if (isHot && Math.random() < 0.65) {
-        particles.push({ x: ball.x, y: ball.y, vx: (Math.random() - 0.5) * 40, vy: -60 - Math.random() * 60, size: 5, color: '#fb923c', life: 0.35 });
+      if (isHot && Math.random() < 0.75) {
+        particles.push({ x: ball.x + (Math.random() - 0.5) * 14, y: ball.y + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 40, vy: -70 - Math.random() * 70, size: 6, color: Math.random() < 0.4 ? '#fef08a' : '#fb923c', life: 0.32 });
       }
     } else {
       ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot });
@@ -1270,7 +1328,6 @@
         if (Math.hypot(dx, dy) < 46 && ball.vy > -120) ball.owner = p;
       });
 
-      // Scoring: scorer celebrates, sidelines cheer, ball passes to conceding team!
       if (Math.abs(ball.x - rhx) < 42 && Math.abs(ball.y - hy) < 34 && ball.vy > 0) {
         const pts = (lastShooter === 'p1' ? lastShotValue : 2);
         score.p1 += pts; streak.p1 += 1; streak.p2 = 0;
@@ -1294,15 +1351,24 @@
       }
     }
 
+    // Power-Up orbs (easier to catch + gentle magnet)
     orbTimer += rawDt;
-    if (orbTimer > 7 && orbs.length < 2) { orbTimer = 0; spawnOrb(); }
+    if (orbTimer > 6.5 && orbs.length < 2) { orbTimer = 0; spawnOrb(); }
     for (let i = orbs.length - 1; i >= 0; i--) {
       const o = orbs[i];
       o.life -= rawDt; o.phase += rawDt * 4;
-      if (o.type === 'freeze') { o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > FLOOR_Y - 20) { o.y = FLOOR_Y - 20; o.vy *= -0.52; } }
-      else if (o.type === 'fire') { o.y = o.baseY + Math.sin(o.phase) * 14; }
+      if (o.type === 'freeze') { o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > FLOOR_Y - 26) { o.y = FLOOR_Y - 26; o.vy *= -0.5; } }
+      else if (o.type === 'fire') { o.y = o.baseY + Math.sin(o.phase) * 10; }
       else { o.x += o.vx * dt; }
-      if (Math.hypot(o.x - p1.x, o.y - (p1.y - 50)) < 52) {
+
+      // Gentle magnet when P1 gets close
+      const dx = p1.x - o.x, dy = (p1.y - 52) - o.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 115 && dist > 1) {
+        o.x += (dx / dist) * 140 * rawDt;
+        o.y += (dy / dist) * 140 * rawDt;
+      }
+      if (dist < 58) {
         sfx.orb(); const t = o.type; orbs.splice(i, 1); openQuiz(t, null); break;
       }
       if (o.life <= 0 || o.x < -60 || o.x > W + 60) orbs.splice(i, 1);
@@ -1310,7 +1376,7 @@
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
-      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 600 * dt; pt.life -= rawDt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 450 * dt; pt.life -= rawDt;
       if (pt.life <= 0) particles.splice(i, 1);
     }
     for (let i = dusts.length - 1; i >= 0; i--) {
@@ -1334,8 +1400,7 @@
         document.getElementById('winTitle').textContent = `¡PASAS DE RONDA! 🏆`;
         document.getElementById('winSub').textContent = `${STAGES[stageIdx].name}: ${score.p1} - ${score.p2} • Siguiente: ${STAGES[stageIdx + 1].name}`;
         remBtn.textContent = `JUGAR ${STAGES[stageIdx + 1].name}`;
-        stageIdx += 1;
-        cpuLevel = STAGES[stageIdx].cpu;
+        stageIdx += 1; cpuLevel = STAGES[stageIdx].cpu;
       } else {
         document.getElementById('winTitle').textContent = '¡CAMPEÓN DEL MUNDO! 🏆';
         document.getElementById('winSub').textContent = `Final: ${score.p1} - ${score.p2}`;
@@ -1382,24 +1447,30 @@
     ctx.restore();
   }
 
-  function drawSidelineBuddy(x, color, cheer) {
+  // Sideline coach/teammate sprite (uses assets/coach_p1.png & coach_p2.png when present)
+  function drawSidelineBuddy(x, img, loaded, color, cheer, facing) {
     const now = performance.now();
     const hop = cheer > 0 ? Math.abs(Math.sin(now * 0.02)) * 16 * cheer : 0;
-    const y = FLOOR_Y - 18 - hop;
+    const y = FLOOR_Y - 16 - hop;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(x, FLOOR_Y - 14, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
-    // Body
-    ctx.fillStyle = color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(x - 10, y - 28, 20, 26, 6); ctx.fill(); ctx.stroke();
-    // Head
-    ctx.fillStyle = '#fde68a';
-    ctx.beginPath(); ctx.arc(x, y - 37, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Raised arms when cheering
-    if (cheer > 0) {
-      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x - 10, y - 24); ctx.lineTo(x - 17, y - 39); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + 10, y - 24); ctx.lineTo(x + 17, y - 39); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, FLOOR_Y - 12, 16, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    if (loaded) {
+      ctx.translate(x, y - 32);
+      ctx.scale(facing, 1);
+      ctx.drawImage(img, -28, -32, 56, 64);
+    } else {
+      // Subtle translucent placeholder silhouette until coach PNGs are added
+      ctx.fillStyle = color; ctx.globalAlpha = 0.72;
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x - 10, y - 28, 20, 26, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.arc(x, y - 37, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (cheer > 0) {
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - 10, y - 24); ctx.lineTo(x - 17, y - 39); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 10, y - 24); ctx.lineTo(x + 17, y - 39); ctx.stroke();
+      }
     }
     ctx.restore();
   }
@@ -1417,11 +1488,8 @@
       const sag = Math.sin(t * Math.PI) * (8 + wave);
       ctx.fillStyle = colors[i % colors.length];
       ctx.beginPath();
-      ctx.moveTo(px - 7, y + sag);
-      ctx.lineTo(px + 7, y + sag);
-      ctx.lineTo(px, y + sag + 12);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(px - 7, y + sag); ctx.lineTo(px + 7, y + sag); ctx.lineTo(px, y + sag + 12);
+      ctx.closePath(); ctx.fill();
     }
   }
 
@@ -1494,7 +1562,6 @@
   function draw() {
     const nowSec = performance.now() / 1000;
     ctx.save();
-    // Apply smooth camera zoom + screen shake
     ctx.translate(W * 0.5, H * 0.5);
     ctx.scale(camZoom, camZoom);
     ctx.translate(-W * 0.5 - camX, -H * 0.5 - camY);
@@ -1523,7 +1590,6 @@
     drawPalm(W * 0.08, FLOOR_Y - 82, 115, 22); drawPalm(W * 0.24, FLOOR_Y - 88, 95, -16);
     drawPalm(W * 0.74, FLOOR_Y - 88, 105, 18); drawPalm(W * 0.92, FLOOR_Y - 80, 118, -20);
 
-    // Wooden Picket Fence
     ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
     for (let x = 0; x < W; x += 26) {
       ctx.fillStyle = '#92400e'; ctx.beginPath();
@@ -1531,11 +1597,9 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
-    // Hedges
     ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2;
     for (let x = 0; x < W + 40; x += 36) { ctx.beginPath(); ctx.arc(x, FLOOR_Y - 18, 25, Math.PI, 0); ctx.fill(); ctx.stroke(); }
 
-    // Park Bench (extra ambient prop)
     const bnchX = W * 0.69, bnchY = FLOOR_Y - 36;
     ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
     ctx.fillRect(bnchX, bnchY, 64, 8); ctx.strokeRect(bnchX, bnchY, 64, 8);
@@ -1544,7 +1608,6 @@
     ctx.fillRect(bnchX + 8, bnchY + 18, 6, 12);
     ctx.fillRect(bnchX + 50, bnchY + 18, 6, 12);
 
-    // Sidewalk Curb + Trash Can + Water Bottle + Gym Bag
     ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, FLOOR_Y - 16, W, 16);
     ctx.fillStyle = '#64748b'; ctx.fillRect(0, FLOOR_Y - 4, W, 4);
     const tcX = W * 0.94;
@@ -1555,16 +1618,14 @@
     ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
     ctx.fillRect(wbX, FLOOR_Y - 28, 12, 22); ctx.strokeRect(wbX, FLOOR_Y - 28, 12, 22);
     ctx.fillStyle = '#3b82f6'; ctx.fillRect(wbX + 1, FLOOR_Y - 20, 10, 6);
-    // Gym backpack near left stanchion
     const bgX = W * 0.06;
     ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(bgX, FLOOR_Y - 30, 22, 24, 6); ctx.fill(); ctx.stroke();
 
-    // Reactive Sideline Teammates
-    drawSidelineBuddy(W * 0.21, '#ef4444', cheerL);
-    drawSidelineBuddy(W * 0.79, '#06b6d4', cheerR);
+    // Sideline coaches / teammates (external PNGs or clean fallback)
+    drawSidelineBuddy(W * 0.21, sprites.coachP1, c1Loaded, '#ef4444', cheerL, 1);
+    drawSidelineBuddy(W * 0.79, sprites.coachP2, c2Loaded, '#06b6d4', cheerR, -1);
 
-    // Court
     ctx.fillStyle = '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
     ctx.fillStyle = '#2563eb';
     ctx.beginPath(); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(W * 0.22, FLOOR_Y); ctx.lineTo(W * 0.16, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
@@ -1586,7 +1647,7 @@
     ctx.beginPath(); ctx.moveTo(W * 0.5, FLOOR_Y); ctx.lineTo(W * 0.5, H); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(W * 0.5, FLOOR_Y + (H - FLOOR_Y) * 0.45, 82, 32, 0, 0, Math.PI * 2); ctx.stroke();
 
-    // Scoreboard with Tournament Stage
+    // Scoreboard
     const sbW = Math.min(350, W * 0.48), sbH = 114, sbX = W * 0.5 - sbW / 2, sbY = 40;
     ctx.fillStyle = '#334155'; ctx.fillRect(W * 0.5 - 12, sbY + sbH, 24, FLOOR_Y - (sbY + sbH));
     ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
@@ -1623,7 +1684,6 @@
     ctx.beginPath(); ctx.roundRect(bnX, bnY, bnW, bnH, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.font = '900 15px system-ui';
     ctx.fillText('WORLD QUEST!', W * 0.5, bnY + 20);
-    // Festival pennants beneath banner
     drawPennants(bnX + 6, bnX + bnW - 6, bnY + bnH + 3);
 
     drawHoop(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
@@ -1636,13 +1696,29 @@
     });
     ctx.globalAlpha = 1;
 
+    // Power-Up Orbs with glowing halo + clear Spanish label
     orbs.forEach(o => {
+      const pulse = 1 + Math.sin(nowSec * 6) * 0.09;
+      const color = o.type === 'freeze' ? '#38bdf8' : o.type === 'speed' ? '#facc15' : '#fb923c';
+      const label = o.type === 'freeze' ? 'CONGELA' : o.type === 'speed' ? 'TURBO' : 'FUEGO x3';
+      const icon = o.type === 'freeze' ? '❄️' : o.type === 'speed' ? '⚡' : '🔥';
+
       ctx.save(); ctx.translate(o.x, o.y);
-      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.fillStyle = o.type === 'freeze' ? '#38bdf8' : o.type === 'speed' ? '#facc15' : '#fb923c';
-      ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a'; ctx.stroke();
-      ctx.font = '20px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(o.type === 'freeze' ? '❄️' : o.type === 'speed' ? '⚡' : '🔥', 0, 1);
+      // Halo glow
+      ctx.fillStyle = color; ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      // Orb circle
+      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+      ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(icon, 0, 1);
+      // Clear label pill beneath orb
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(-30, 24, 60, 16, 8); ctx.fill();
+      ctx.fillStyle = color; ctx.font = '900 9px system-ui';
+      ctx.fillText(label, 0, 32.5);
       ctx.restore();
     });
 
@@ -1652,9 +1728,25 @@
     drawPlayer(p1, sprites.player, pLoaded, '#ef4444', '33');
     drawPlayer(p2, sprites.rival, rLoaded, '#06b6d4', '99');
 
+    // Possession Indicator Arrow over the ball carrier
+    if (ball.owner) {
+      const o = ball.owner;
+      const ay = o.y - o.h - 24 + Math.sin(nowSec * 9) * 4;
+      ctx.save();
+      ctx.fillStyle = o === p1 ? '#facc15' : '#38bdf8';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(o.x, ay + 12);
+      ctx.lineTo(o.x - 9, ay);
+      ctx.lineTo(o.x + 9, ay);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
     if (mode === 'play' && !pendingBonus) {
-      if (ball.owner === p1 && Math.abs(p1.x - rightHoopX()) < 245) drawDunkBadge(p1.x, p1.y - p1.h - 22);
-      else if (is2P && ball.owner === p2 && Math.abs(p2.x - leftHoopX()) < 245) drawDunkBadge(p2.x, p2.y - p2.h - 22);
+      if (ball.owner === p1 && Math.abs(p1.x - rightHoopX()) < 245) drawDunkBadge(p1.x, p1.y - p1.h - 46);
+      else if (is2P && ball.owner === p2 && Math.abs(p2.x - leftHoopX()) < 245) drawDunkBadge(p2.x, p2.y - p2.h - 46);
     }
 
     const ballHeight = Math.max(0, FLOOR_Y - ball.y);
@@ -1744,6 +1836,18 @@
     ctx.fillStyle = `rgba(0,0,0,${0.30 * shScale})`;
     ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 4, 32 * shScale, 8 * shScale, 0, 0, Math.PI * 2); ctx.fill();
 
+    // Draw flames aura behind player when Fire is active
+    const isHot = p.fire > 0 || (p === p1 && streak.p1 >= 3) || (p === p2 && streak.p2 >= 3);
+    if (isHot) {
+      ctx.save();
+      ctx.globalAlpha = 0.35 + Math.sin(now * 0.02) * 0.1;
+      const fGrad = ctx.createRadialGradient(p.x, p.y - p.h * 0.5, 10, p.x, p.y - p.h * 0.5, 62);
+      fGrad.addColorStop(0, '#fef08a'); fGrad.addColorStop(0.55, '#f97316'); fGrad.addColorStop(1, 'rgba(239,68,68,0)');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath(); ctx.arc(p.x, p.y - p.h * 0.5, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     const isRunning = Math.abs(p.vx) > 20 && p.grounded;
     const breath = p.grounded ? Math.sin(now * 0.005 + (p === p2 ? 1.5 : 0)) * 0.025 : 0;
     const runBob = isRunning ? Math.abs(Math.sin(p.runPhase)) * 7 : 0;
@@ -1753,13 +1857,13 @@
     if (!p.grounded) { sx = 0.92; sy = 1.08; }
     else if (p.landSquash > 0) { sx = 1 + p.landSquash * 0.16; sy = 1 - p.landSquash * 0.14; }
 
+    ctx.save();
     ctx.translate(p.x, p.y - p.h / 2 - runBob);
     ctx.rotate(runTilt);
     if (p.spin > 0) ctx.rotate((1 - p.spin) * Math.PI * 2 * p.facing);
     if (p.feintT > 0) ctx.rotate(-0.18 * p.facing);
     ctx.scale(p.facing * sx, sy);
 
-    if (p.freeze > 0) ctx.globalAlpha = 0.72;
     if (loaded) {
       ctx.drawImage(img, -p.w / 2 - 14, -p.h / 2 - 10, p.w + 28, p.h + 18);
     } else {
@@ -1770,6 +1874,48 @@
       ctx.scale(p.facing, 1);
       ctx.fillText(num, 0, 18);
     }
+    ctx.restore();
+
+    // Visible ICE BLOCK when frozen!
+    if (p.freeze > 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(p.x - 42, p.y - p.h - 10, 84, p.h + 14, 10);
+      ctx.fill(); ctx.stroke();
+      // Diagonal ice shine streaks
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 30, p.y - p.h + 10); ctx.lineTo(p.x - 10, p.y - p.h - 4);
+      ctx.moveTo(p.x - 28, p.y - p.h + 38); ctx.lineTo(p.x + 12, p.y - p.h - 2);
+      ctx.stroke();
+      // Seconds countdown inside badge
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(p.x - 22, p.y - p.h - 28, 44, 20, 10); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = '900 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`❄️ ${Math.ceil(p.freeze)}s`, p.x, p.y - p.h - 18);
+      ctx.restore();
+    }
+
+    // Active status timer bar beneath player's feet
+    let stIcon = '', stPct = 0, stCol = '#fff';
+    if (p.freeze > 0) { stIcon = '❄️'; stPct = p.freeze / 5; stCol = '#38bdf8'; }
+    else if (p.fire > 0) { stIcon = '🔥'; stPct = p.fire / 6; stCol = '#fb923c'; }
+    else if (p.speed > 0) { stIcon = '⚡'; stPct = p.speed / 6; stCol = '#facc15'; }
+
+    if (stPct > 0) {
+      const bw = 54, bh = 7, bx = p.x - bw / 2, by = FLOOR_Y + 12;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
+      ctx.fillStyle = stCol;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw * Math.min(1, stPct), bh, 4); ctx.fill();
+      ctx.font = '13px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(stIcon, bx - 4, by + 3.5);
+    }
+
     ctx.restore();
   }
 
