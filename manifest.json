@@ -1,0 +1,9 @@
+{
+  "name": "Hoops Quest: World League",
+  "short_name": "Hoops Quest",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120"
+}
