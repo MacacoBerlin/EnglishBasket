@@ -292,22 +292,32 @@
   window.addEventListener('resize', resize);
   resize();
 
-  const sprites = { player: new Image(), rival: new Image(), coachP1: new Image(), coachP2: new Image() };
-  let pLoaded = false, rLoaded = false, c1Loaded = false, c2Loaded = false;
+  // --- Sprite Loader Helper (multi-pose animation support) ---
+  function loadSprite(src, onOk) {
+    const s = { img: new Image(), loaded: false };
+    s.img.onload = () => { s.loaded = true; if (onOk) onOk(); };
+    s.img.onerror = () => { s.loaded = false; if (onOk) onOk(); };
+    s.img.src = src;
+    return s;
+  }
   const assetWarn = document.getElementById('assetWarn');
-  function updateAssetWarn() { assetWarn.style.display = (pLoaded && rLoaded) ? 'none' : 'block'; }
-  sprites.player.onload = () => { pLoaded = true; updateAssetWarn(); };
-  sprites.player.onerror = () => { pLoaded = false; updateAssetWarn(); };
-  sprites.rival.onload = () => { rLoaded = true; updateAssetWarn(); };
-  sprites.rival.onerror = () => { rLoaded = false; updateAssetWarn(); };
-  sprites.coachP1.onload = () => { c1Loaded = true; };
-  sprites.coachP1.onerror = () => { c1Loaded = false; };
-  sprites.coachP2.onload = () => { c2Loaded = true; };
-  sprites.coachP2.onerror = () => { c2Loaded = false; };
-  sprites.player.src = 'assets/player.png';
-  sprites.rival.src = 'assets/rival.png';
-  sprites.coachP1.src = 'assets/coach_p1.png';
-  sprites.coachP2.src = 'assets/coach_p2.png';
+  function updateAssetWarn() {
+    assetWarn.style.display = (p1Sprites.idle.loaded && p2Sprites.idle.loaded) ? 'none' : 'block';
+  }
+  const p1Sprites = {
+    idle: loadSprite('assets/player.png', updateAssetWarn),
+    run:  loadSprite('assets/player_run.png'),
+    jump: loadSprite('assets/player_jump.png')
+  };
+  const p2Sprites = {
+    idle: loadSprite('assets/rival.png', updateAssetWarn),
+    run:  loadSprite('assets/rival_run.png'),
+    jump: loadSprite('assets/rival_jump.png')
+  };
+  const coachSprites = {
+    p1: loadSprite('assets/coach_p1.png'),
+    p2: loadSprite('assets/coach_p2.png')
+  };
 
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
   function initAudio() {
@@ -480,20 +490,14 @@
   function threePtRightX() { return W * 0.66; }
 
   function getShotParams(player, targetHoopX) {
-    // In 3-Point Contest, difficulty clearly scales by station (spotIdx) regardless of screen width!
     if (gameType === '3pt') {
       const sp = SPOTS_3PT[contest.spotIdx];
       return { greenHalf: sp.greenHalf, yellowHalf: sp.yellowHalf, speed: sp.speed, flightT: sp.flightT, label: sp.diffLabel, is3: true };
     }
-    // In regular match, scale by fraction of screen width W
     const frac = Math.abs(player.x - targetHoopX) / Math.max(1, W);
-    if (frac < 0.28) {
-      return { greenHalf: 0.22, yellowHalf: 0.36, speed: 0.95, flightT: 0.62, label: 'FÁCIL', is3: false };
-    } else if (frac < 0.45) {
-      return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.25, flightT: 0.78, label: 'MEDIA', is3: false };
-    } else {
-      return { greenHalf: 0.105, yellowHalf: 0.23, speed: 1.62, flightT: 0.98, label: '3PT', is3: true };
-    }
+    if (frac < 0.28) return { greenHalf: 0.22, yellowHalf: 0.36, speed: 0.95, flightT: 0.62, label: 'FÁCIL', is3: false };
+    else if (frac < 0.45) return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.25, flightT: 0.78, label: 'MEDIA', is3: false };
+    else return { greenHalf: 0.105, yellowHalf: 0.23, speed: 1.62, flightT: 0.98, label: '3PT', is3: true };
   }
 
   const p1 = { x: 240, y: FLOOR_Y, vx: 0, vy: 0, w: 68, h: 102, facing: 1, grounded: true, freeze: 0, stun: 0, fire: 0, speed: 0, spin: 0, spinDur: 0, pickupCd: 0, stealCd: 0, feintT: 0, feintCd: 0, dunking: false, runPhase: 0, landSquash: 0, celebrate: 0 };
@@ -521,33 +525,19 @@
     } else sfx.jump();
   }
 
-  // Real Pump-Fake + Step-Back FEINT that fakes & stuns the defender!
   function triggerFeint(who, defender) {
     if (gameType === '3pt' || mode !== 'play' || pendingBonus || who.freeze > 0 || who.stun > 0 || who.feintCd > 0) return;
-    who.feintT = 0.65;
-    who.feintCd = 1.05;
-    // Leave an afterimage ghost at the old spot to sell the fake!
-    feintGhosts.push({
-      x: who.x, y: who.y, w: who.w, h: who.h, facing: who.facing,
-      img: who === p1 ? sprites.player : sprites.rival,
-      loaded: who === p1 ? pLoaded : rLoaded,
-      life: 0.42
-    });
-    // Step-back hop away from defender to create real shooting space!
+    who.feintT = 0.65; who.feintCd = 1.05;
+    const sp = who === p1 ? p1Sprites.idle : p2Sprites.idle;
+    feintGhosts.push({ x: who.x, y: who.y, w: who.w, h: who.h, facing: who.facing, img: sp.img, loaded: sp.loaded, life: 0.42 });
     const stepDir = defender.x >= who.x ? -1 : 1;
     who.x = Math.max(54, Math.min(W - 54, who.x + stepDir * 44));
     who.landSquash = 0.9;
-    sfx.feint();
-    spawnDust(who.x, FLOOR_Y, 8);
+    sfx.feint(); spawnDust(who.x, FLOOR_Y, 8);
     spawnConfetti(who.x, who.y - 68, ['#c084fc', '#facc15', '#ffffff']);
     showBanner('PUMP FAKE! ↻');
-
-    // If defender is close, they bite on the fake: jump into the air and get stunned!
     if (Math.abs(defender.x - who.x) < 280 && defender.freeze <= 0) {
-      defender.vy = -510;
-      defender.grounded = false;
-      defender.pickupCd = 1.1;
-      defender.stun = 1.25;
+      defender.vy = -510; defender.grounded = false; defender.pickupCd = 1.1; defender.stun = 1.25;
       spawnDust(defender.x, FLOOR_Y, 6);
     }
   }
@@ -1049,7 +1039,6 @@
 
     if (ball.owner) {
       const o = ball.owner;
-      // Clear pump-fake lift: ball shoots up above the head and drops back down!
       const fakeArc = o.feintT > 0 ? Math.sin((o.feintT / 0.65) * Math.PI) : 0;
       ball.x = o.x + o.facing * (28 - fakeArc * 16);
       ball.y = o.y - 44 - fakeArc * 56 + (o.feintT > 0 ? 0 : Math.sin(performance.now() * 0.015) * 10);
@@ -1188,11 +1177,11 @@
     for (let i = -2; i <= 2; i++) { const ang = i * 0.55; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + Math.sin(ang) * 30, ty - 24, tx + Math.sin(ang) * 52, ty + Math.abs(i) * 10); ctx.stroke(); }
     ctx.restore();
   }
-  function drawSidelineBuddy(x, img, loaded, color, cheer) {
+  function drawSidelineBuddy(x, spriteObj, color, cheer) {
     const hop = cheer > 0 ? Math.abs(Math.sin(performance.now() * 0.02)) * 18 * cheer : 0;
     const baseY = FLOOR_Y - 12 - hop, drawW = 92, drawH = 112;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.24)'; ctx.beginPath(); ctx.ellipse(x, FLOOR_Y - 10, 26, 6, 0, 0, Math.PI * 2); ctx.fill();
-    if (loaded) ctx.drawImage(img, x - drawW / 2, baseY - drawH, drawW, drawH);
+    if (spriteObj.loaded) ctx.drawImage(spriteObj.img, x - drawW / 2, baseY - drawH, drawW, drawH);
     else { ctx.fillStyle = color; ctx.globalAlpha = 0.72; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - 14, baseY - 48, 28, 44, 8); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(x, baseY - 60, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
@@ -1240,7 +1229,6 @@
 
     const bw = 16, bh = 96, side = isLeftSide ? 1 : -1;
     const bx = Math.max(10, Math.min(W - bw - 10, player.x + side * 48 - bw / 2)), by = player.y - player.h - 4;
-    // Difficulty label right above bar
     ctx.save(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(bx - 16, by - 22, bw + 32, 16, 6); ctx.fill();
     ctx.fillStyle = isGreen ? '#22c55e' : '#facc15'; ctx.font = '900 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(params.label, bx + bw / 2, by - 14); ctx.restore();
@@ -1252,6 +1240,58 @@
     const py = by + bh * (1 - chargeVal);
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
     ctx.fillRect(bx - 4, py - 4, bw + 8, 8); ctx.strokeRect(bx - 4, py - 4, bw + 8, 8);
+  }
+
+  // SPLIT HOOP LAYERING: Back layer drawn BEFORE ball, Front layer drawn AFTER ball!
+  function drawHoopBack(x, y, dir, swing, spring) {
+    const rimDrop = Math.sin(spring * Math.PI * 3) * spring * 6;
+    ctx.save(); ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(x - dir * 74, FLOOR_Y - 12, 34, 14, 4); ctx.fill(); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(x - dir * 57, FLOOR_Y - 6); ctx.quadraticCurveTo(x - dir * 60, y - 55, x - dir * 24, y - 34); ctx.stroke();
+    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 12; ctx.stroke(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 4; ctx.stroke();
+    const bbX = dir === 1 ? x - 34 : x + 18;
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(bbX, y - 62, 16, 86, 6); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.strokeRect(bbX + 3, y - 28, 10, 30);
+
+    const rimLeft = dir === 1 ? x - 18 : x - 26, rimRight = dir === 1 ? x + 26 : x + 18, ry = y + rimDrop;
+    const sway = Math.sin(performance.now() * 0.025) * swing * 12;
+    // Back net strings (slightly darker for 3D depth)
+    ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)'; ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4;
+      ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 2);
+      ctx.lineTo(rimLeft + 7 + (rimRight - rimLeft - 14) * t + sway, ry + 32);
+    }
+    ctx.moveTo(rimLeft + 3, ry + 11); ctx.lineTo(rimRight - 3 + sway * 0.35, ry + 11);
+    ctx.stroke();
+    // Back rim curve
+    ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse((rimLeft + rimRight) / 2, ry, (rimRight - rimLeft) / 2, 4, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHoopFront(x, y, dir, swing, spring) {
+    const rimDrop = Math.sin(spring * Math.PI * 3) * spring * 6;
+    const rimLeft = dir === 1 ? x - 18 : x - 26, rimRight = dir === 1 ? x + 26 : x + 18, ry = y + rimDrop;
+    const sway = Math.sin(performance.now() * 0.025) * swing * 12;
+    ctx.save();
+    // Front net strings (drawn ON TOP of the ball so it passes inside!)
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.96)'; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4;
+      ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 3);
+      ctx.lineTo(rimLeft + 6 + (rimRight - rimLeft - 12) * t + sway, ry + 35);
+    }
+    ctx.moveTo(rimLeft + 2, ry + 14); ctx.lineTo(rimRight - 2 + sway * 0.45, ry + 14);
+    ctx.moveTo(rimLeft + 4, ry + 25); ctx.lineTo(rimRight - 4 + sway * 0.8, ry + 25);
+    ctx.stroke();
+
+    // Front rim arc
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(rimLeft, ry + 1); ctx.lineTo(rimRight, ry + 1); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(rimLeft, ry + 1); ctx.lineTo(rimRight, ry + 1); ctx.stroke();
+    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(rimLeft + 2, ry - 0.5); ctx.lineTo(rimRight - 2, ry - 0.5); ctx.stroke();
+    ctx.restore();
   }
 
   function draw() {
@@ -1303,8 +1343,8 @@
     ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(bgX, FLOOR_Y - 30, 22, 24, 6); ctx.fill(); ctx.stroke();
 
-    drawSidelineBuddy(W * 0.20, sprites.coachP1, c1Loaded, '#ef4444', cheerL);
-    drawSidelineBuddy(W * 0.80, sprites.coachP2, c2Loaded, '#06b6d4', cheerR);
+    drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
+    drawSidelineBuddy(W * 0.80, coachSprites.p2, '#06b6d4', cheerR);
 
     ctx.fillStyle = '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
     const courtH = H - FLOOR_Y;
@@ -1376,13 +1416,13 @@
     ctx.fillStyle = '#ffffff'; ctx.font = '900 15px system-ui'; ctx.fillText(gameType === '3pt' ? '3-POINT CONTEST!' : 'WORLD QUEST!', W * 0.5, bnY + 20);
     drawPennants(bnX + 6, bnX + bnW - 6, bnY + bnH + 3);
 
-    drawHoop(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
-    drawHoop(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
+    // 1. DRAW HOOP BACK LAYER (post, backboard, back rim & back net strings)
+    drawHoopBack(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
+    drawHoopBack(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
 
     boardFlashes.forEach(f => { ctx.save(); ctx.globalAlpha = Math.max(0, f.life); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(f.x, f.y, 10 + (1 - f.life) * 20, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
     dusts.forEach(d => { ctx.globalAlpha = Math.max(0, d.life * 1.4); ctx.fillStyle = 'rgba(241, 245, 249, 0.85)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1;
 
-    // Feint afterimage ghosts!
     feintGhosts.forEach(g => {
       ctx.save(); ctx.globalAlpha = Math.max(0, g.life * 0.55);
       ctx.translate(g.x, g.y - g.h / 2); ctx.scale(g.facing, 1);
@@ -1407,8 +1447,8 @@
     if (chargingP1 && ball.owner === p1) drawChargeUI(p1, rightHoopX(), chargeValP1, false);
     if (chargingP2 && ball.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true);
 
-    drawPlayer(p1, sprites.player, pLoaded, '#ef4444', '33');
-    if (gameType === 'match') drawPlayer(p2, sprites.rival, rLoaded, '#06b6d4', '99');
+    drawPlayer(p1, p1Sprites, '#ef4444', '33');
+    if (gameType === 'match') drawPlayer(p2, p2Sprites, '#06b6d4', '99');
 
     if (ball.owner && gameType === 'match') {
       const o = ball.owner, ay = o.y - o.h - 24 + Math.sin(nowSec * 9) * 4;
@@ -1421,6 +1461,7 @@
       else if (is2P && ball.owner === p2 && Math.abs(p2.x - leftHoopX()) < 235) drawDunkBadge(p2.x, p2.y - p2.h - 46);
     }
 
+    // 2. DRAW BALL IN THE MIDDLE (passes BEHIND the front rim & net!)
     const ballHeight = Math.max(0, FLOOR_Y - ball.y), bsScale = Math.max(0.32, 1 - ballHeight / 340);
     ctx.fillStyle = `rgba(0,0,0,${0.32 * bsScale})`; ctx.beginPath(); ctx.ellipse(ball.x, FLOOR_Y + 4, ball.r * 1.2 * bsScale, 4.5 * bsScale, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1429,6 +1470,10 @@
       ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.3, 0, isMoney); });
     }
     drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney);
+
+    // 3. DRAW HOOP FRONT LAYER (front rim & front net strings ON TOP of the ball!)
+    drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
+    drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
 
     particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); }); ctx.globalAlpha = 1;
 
@@ -1452,29 +1497,7 @@
     ctx.fillText('DUNK! ↑', x, y - 1 + bob); ctx.restore();
   }
 
-  function drawHoop(x, y, dir, swing, spring) {
-    const rimDrop = Math.sin(spring * Math.PI * 3) * spring * 6;
-    ctx.save(); ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(x - dir * 74, FLOOR_Y - 12, 34, 14, 4); ctx.fill(); ctx.stroke();
-    ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 18;
-    ctx.beginPath(); ctx.moveTo(x - dir * 57, FLOOR_Y - 6); ctx.quadraticCurveTo(x - dir * 60, y - 55, x - dir * 24, y - 34); ctx.stroke();
-    ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 12; ctx.stroke(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 4; ctx.stroke();
-    const bbX = dir === 1 ? x - 34 : x + 18;
-    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(bbX, y - 62, 16, 86, 6); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.strokeRect(bbX + 3, y - 28, 10, 30);
-    const rimLeft = dir === 1 ? x - 18 : x - 26, rimRight = dir === 1 ? x + 26 : x + 18, ry = y + rimDrop;
-    const sway = Math.sin(performance.now() * 0.025) * swing * 12;
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.2; ctx.beginPath();
-    for (let i = 0; i <= 4; i++) { const t = i / 4; ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 3); ctx.lineTo(rimLeft + 6 + (rimRight - rimLeft - 12) * t + sway, ry + 34); }
-    ctx.moveTo(rimLeft + 2, ry + 13); ctx.lineTo(rimRight - 2 + sway * 0.4, ry + 13);
-    ctx.moveTo(rimLeft + 4, ry + 24); ctx.lineTo(rimRight - 4 + sway * 0.8, ry + 24); ctx.stroke();
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(rimLeft, ry); ctx.lineTo(rimRight, ry); ctx.stroke();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(rimLeft, ry); ctx.lineTo(rimRight, ry); ctx.stroke();
-    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(rimLeft + 2, ry - 1.5); ctx.lineTo(rimRight - 2, ry - 1.5); ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawPlayer(p, img, loaded, color, num) {
+  function drawPlayer(p, spriteSet, color, num) {
     const now = performance.now(), height = Math.max(0, FLOOR_Y - p.y), shScale = Math.max(0.42, 1 - height / 360);
     ctx.save();
     ctx.fillStyle = `rgba(0,0,0,${0.30 * shScale})`; ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 4, 32 * shScale, 8 * shScale, 0, 0, Math.PI * 2); ctx.fill();
@@ -1496,15 +1519,22 @@
 
     const isRunning = Math.abs(p.vx) > 20 && p.grounded;
     const breath = p.grounded ? Math.sin(now * 0.005 + (p === p2 ? 1.5 : 0)) * 0.025 : 0;
-    const runBob = isRunning ? Math.abs(Math.sin(p.runPhase)) * 7 : 0;
-    const runTilt = isRunning ? Math.sign(p.vx) * 0.08 : 0;
+    const runBob = isRunning ? Math.abs(Math.sin(p.runPhase)) * 6 : 0;
+    const runTilt = isRunning ? Math.sign(p.vx) * 0.06 : 0;
+
+    // Pick animated pose sprite automatically (jump -> run/idle alternation -> idle)
+    let active = spriteSet.idle;
+    if (!p.grounded && spriteSet.jump.loaded) {
+      active = spriteSet.jump;
+    } else if (isRunning && spriteSet.run.loaded) {
+      active = (Math.floor(p.runPhase / 2.2) % 2 === 0) ? spriteSet.run : spriteSet.idle;
+    }
 
     let sx = 1, sy = 1 + breath;
     if (p.feintT > 0) {
       const fake = Math.sin((p.feintT / 0.65) * Math.PI);
-      sx = 1 + fake * 0.12;
-      sy = 1 - fake * 0.12;
-    } else if (!p.grounded) { sx = 0.92; sy = 1.08; }
+      sx = 1 + fake * 0.12; sy = 1 - fake * 0.12;
+    } else if (!p.grounded) { sx = 0.94; sy = 1.06; }
     else if (p.landSquash > 0) { sx = 1 + p.landSquash * 0.16; sy = 1 - p.landSquash * 0.14; }
 
     ctx.save();
@@ -1513,16 +1543,13 @@
     if (p.spin > 0) ctx.rotate((1 - p.spin) * Math.PI * 2 * p.facing);
     ctx.scale(p.facing * sx, sy);
 
-    if (loaded) ctx.drawImage(img, -p.w / 2 - 14, -p.h / 2 - 10, p.w + 28, p.h + 18);
+    if (active.loaded) ctx.drawImage(active.img, -p.w / 2 - 14, -p.h / 2 - 10, p.w + 28, p.h + 18);
     else { ctx.fillStyle = color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-22, -16, 44, 58, 14); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -32, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.scale(p.facing, 1); ctx.fillText(num, 0, 18); }
     ctx.restore();
 
-    // Dizzy / Stunned icon when faked out!
     if (p.stun > 0 && p.freeze <= 0) {
-      ctx.save();
-      ctx.font = '20px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('😵', p.x + Math.sin(now * 0.02) * 8, p.y - p.h - 14);
-      ctx.restore();
+      ctx.save(); ctx.font = '20px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('😵', p.x + Math.sin(now * 0.02) * 8, p.y - p.h - 14); ctx.restore();
     }
 
     if (p.freeze > 0) {
