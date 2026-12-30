@@ -541,6 +541,7 @@
     },
     steal: () => { tone(360, 0.07, 'square', 0.09); playNoise(0.06, 1500, 2.0, 0.08); },
     pass: () => { tone(520, 0.09, 'triangle', 0.15, 760); playNoise(0.08, 1200, 1.5, 0.1); },
+    goCue: () => { tone(980, 0.14, 'triangle', 0.2, 1320); },
     block: () => { tone(160, 0.12, 'sawtooth', 0.18, 70); playNoise(0.08, 1100, 1.5, 0.12); },
     buzzer: () => { tone(140, 0.55, 'sawtooth', 0.16); tone(195, 0.55, 'square', 0.09); },
     tick: () => { tone(880, 0.05, 'square', 0.06); },
@@ -679,11 +680,21 @@
   let currentVocab = null, lastShotValue = 2, lastShooter = null, pendingReset = null, nextPossession = null;
   let lastTickSec = -1, activeDunk = null;
 
-  // Dynamic Skills Challenge State (5 Stations + Infinite Rounds + Defender + Pass!)
+  // v28 Skills Challenge State:
+  // 0 = Power Ring Shot (measure power to hit floating ring)
+  // 1 = Alley-Oop (PASS first, then JUMP on GO!)
+  // 2 = Moving Golden Ring Jump
+  // 3 = Precision Spot Shot (golden ball x2 on even rounds)
+  // 4 = Final Slam Dunk (infinite rounds +12s, English bonus every 2 rounds)
   let skills = {
-    timeLeft: 40, score: 0, round: 1, combo: 1, stage: 0, // 0=cones, 1=pass, 2=ring, 3=shot, 4=dunk
-    cones: [],
-    pass: { defX: 0, defY: 0, dir: 1, spd: 120, targetX: 0, targetY: 0, flying: false, ballX: 0, ballY: 0 },
+    timeLeft: 40, score: 0, round: 1, combo: 1, stage: 0,
+    powerRing: { x: 0, y: 0, r: 34, hit: false },
+    oop: {
+      zoneX: 0, passerX: 0,
+      phase: 'wait_pass', // 'wait_pass' | 'go_window' | 'air_dunk' | 'done'
+      cueTimer: 1.35, goActive: false, goCuePlayed: false,
+      ballX: 0, ballY: 0, ballVx: 0, ballVy: 0, ballT: 0, ballDur: 0.55
+    },
     ring: { x: 0, y: 0, baseY: 0, t: 0, spd: 2.2, hit: false },
     spotX: 0, isMoney: false, shotMade: false, done: false
   };
@@ -694,24 +705,26 @@
     else { skills.timeLeft += 12; }
     skills.stage = 0; skills.shotMade = false;
     skills.isMoney = (r % 2 === 0);
-    const diffMult = cpuLevel === 'easy' ? 0.75 : (cpuLevel === 'pro' ? 1.35 : 1.0);
-    skills.cones = [
-      { x: W * 0.28, hit: false, warnCd: 0 },
-      { x: W * 0.43, hit: false, warnCd: 0 },
-      { x: W * 0.58, hit: false, warnCd: 0 }
-    ];
-    skills.pass = {
-      defX: W * 0.56, defY: FLOOR_Y, dir: 1,
-      spd: (130 + r * 28) * diffMult,
-      targetX: W * 0.74, targetY: FLOOR_Y - 72,
-      flying: false, ballX: 0, ballY: 0
+    const ringOffset = ((r - 1) % 3) * 34;
+    skills.powerRing = {
+      x: W * 0.54 + ringOffset * 0.35,
+      y: FLOOR_Y - 140 - ((r - 1) % 2) * 26,
+      r: Math.max(26, 36 - (r - 1) * 2),
+      hit: false
+    };
+    skills.oop = {
+      zoneX: W * 0.69, passerX: W * 0.34,
+      phase: 'wait_pass',
+      cueTimer: Math.max(0.75, 1.45 - (r - 1) * 0.12),
+      goActive: false, goCuePlayed: false,
+      ballX: W * 0.34, ballY: FLOOR_Y - 68, ballVx: 0, ballVy: 0, ballT: 0, ballDur: 0.56
     };
     skills.ring = {
       x: W * 0.50, baseY: FLOOR_Y - 145, y: FLOOR_Y - 145,
       t: 0, spd: 2.0 + r * 0.35, hit: false
     };
     skills.spotX = r >= 2 ? W * 0.54 : W * 0.62;
-    p1.x = W * 0.14; p1.y = FLOOR_Y; p1.vx = 0; p1.vy = 0; p1.facing = 1; p1.grounded = true;
+    p1.x = W * 0.24; p1.y = FLOOR_Y; p1.vx = 0; p1.vy = 0; p1.facing = 1; p1.grounded = true;
     ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0;
   }
 
@@ -790,7 +803,10 @@
       const sp = player === p1 ? SPOTS_3PT_P1[contest.p1SpotIdx] : SPOTS_3PT_P2[contest.p2SpotIdx];
       return { greenHalf: sp.greenHalf, yellowHalf: sp.yellowHalf, speed: sp.speed, flightT: sp.flightT, label: sp.diffLabel, is3: true };
     }
-    if (gameType === 'skills') return { greenHalf: 0.22, yellowHalf: 0.36, speed: 1.05 + skills.round * 0.12, flightT: 0.78, label: skills.isMoney ? 'DORADA x2' : 'TIRO', is3: false };
+    if (gameType === 'skills') {
+      if (skills.stage === 0) return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.15 + skills.round * 0.1, flightT: 0.72, label: 'FUERZA', is3: false };
+      return { greenHalf: 0.22, yellowHalf: 0.36, speed: 1.05 + skills.round * 0.12, flightT: 0.78, label: skills.isMoney ? 'DORADA x2' : 'TIRO', is3: false };
+    }
     const frac = Math.abs(player.x - targetHoopX) / Math.max(1, W);
     if (frac < 0.28) return { greenHalf: 0.22, yellowHalf: 0.36, speed: 0.95, flightT: 0.62, label: 'FÁCIL', is3: false };
     else if (frac < 0.45) return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.25, flightT: 0.78, label: 'MEDIA', is3: false };
@@ -810,13 +826,15 @@
 
   function triggerStealOrPass(who, other) {
     if (gameType === 'skills' && mode === 'play' && !activeDunk) {
-      // Precision Pass Station!
-      if (skills.stage === 1 && !skills.pass.flying) {
-        skills.pass.flying = true;
-        skills.pass.ballX = p1.x + 28;
-        skills.pass.ballY = p1.y - 52;
+      if (skills.stage === 1 && skills.oop.phase === 'wait_pass') {
+        const oop = skills.oop;
+        oop.phase = 'go_window';
+        oop.ballT = 0;
+        oop.goActive = false;
+        oop.goCuePlayed = false;
         ball.owner = null;
         sfx.pass();
+        showBanner('¡PASE ENVIADO! ESPERA GO!');
       }
       return;
     }
@@ -837,25 +855,11 @@
     const meta = key === 'p1' ? p1Meta : p2Meta, sp = meta.sprites.run;
     const attackDir = key === 'p1' ? 1 : -1;
 
-    // In Skills Cone stage, using CROSS counts as clearing nearby cone cleanly!
-    if (gameType === 'skills' && skills.stage === 0) {
-      for (const c of skills.cones) {
-        if (!c.hit && Math.abs(who.x - c.x) < 110) {
-          c.hit = true;
-          const pts = 50 * skills.combo;
-          skills.score += pts; skills.combo = Math.min(3, skills.combo + 1);
-          sfx.ding(); spawnConfetti(c.x, FLOOR_Y - 20, ['#22c55e', '#facc15']);
-          spawnFloatText(c.x, FLOOR_Y - 68, `+${pts} CROSS!`, '#22c55e', 30);
-          break;
-        }
-      }
-    }
-
     if (meta.sig === 'STEP-BACK') {
       feintGhosts.push({ x: who.x, y: who.y, w: who.w, h: who.h, facing: attackDir, img: sp.img, loaded: sp.loaded, life: 0.45 });
-      who.x = Math.max(58, Math.min(W - 58, who.x + (gameType === 'skills' ? attackDir * 105 : -attackDir * 105)));
+      who.x = Math.max(58, Math.min(W - 58, who.x - attackDir * 105));
       who.vy = -280; who.grounded = false; who.facing = attackDir;
-      spawnFloatText(who.x, who.y - 95, gameType === 'skills' ? 'CROSS!' : 'STEP-BACK!', '#ef4444', 26);
+      spawnFloatText(who.x, who.y - 95, 'STEP-BACK!', '#ef4444', 26);
       if (gameType === 'match' && Math.abs(defender.x - who.x) < 250 && defender.freeze <= 0) defender.stun = 0.85;
     } else if (meta.sig === 'TURBO CROSS') {
       for (let i = 0; i < 3; i++) feintGhosts.push({ x: who.x + attackDir * i * 34, y: who.y, w: who.w, h: who.h, facing: attackDir, img: sp.img, loaded: sp.loaded, life: 0.45 - i * 0.08 });
@@ -894,6 +898,32 @@
     }
     if (gameType === 'skills') {
       const rhx = rightHoopX();
+      if (skills.stage === 0 && !skills.powerRing.hit) {
+        if (!chargingP1) { chargingP1 = true; chargeValP1 = 0.14; chargeDirP1 = 1; }
+        return;
+      }
+      if (skills.stage === 1) {
+        const oop = skills.oop;
+        if (oop.phase === 'go_window') {
+          if (oop.goActive) {
+            oop.phase = 'air_dunk';
+            p1.x = oop.zoneX;
+            performDunk(p1, rhx, 'p1', 150 * skills.combo);
+            skills.combo = Math.min(3, skills.combo + 1);
+            skills.stage = 2;
+            showBanner('¡ALLEY-OOP! 🔥');
+          } else {
+            skills.combo = 1;
+            oop.phase = 'wait_pass';
+            ball.owner = p1;
+            sfx.miss();
+            spawnFloatText(p1.x, p1.y - 96, 'TOO EARLY!', '#ef4444', 28);
+          }
+        } else if (p1.grounded) {
+          p1.vy = -560; p1.grounded = false; sfx.jump();
+        }
+        return;
+      }
       if (skills.stage === 4 && Math.abs(p1.x - rhx) < 260) { performDunk(p1, rhx, 'p1', 150); return; }
       if (skills.stage === 3 && !skills.shotMade) {
         if (!chargingP1) { chargingP1 = true; chargeValP1 = 0.14; chargeDirP1 = 1; }
@@ -911,7 +941,45 @@
 
   function releaseChargeShotP1() {
     if (!chargingP1) return; chargingP1 = false;
-    if (ball.owner !== p1 || activeDunk) return;
+    if (activeDunk) return;
+
+    // Skills Stage 0: Power Ring Shot (measure power to hit floating ring!)
+    if (gameType === 'skills' && skills.stage === 0) {
+      const pr = skills.powerRing;
+      const sweet = Math.abs(chargeValP1 - 0.5);
+      const isHit = sweet <= 0.16;
+      const flightT = 0.68;
+      ball.owner = null;
+      const targetX = isHit ? pr.x : (chargeValP1 < 0.5 ? pr.x - 85 : pr.x + 85);
+      const targetY = isHit ? pr.y : pr.y + 45;
+      ball.vx = (targetX - ball.x) / flightT;
+      ball.vy = (targetY - ball.y - 0.5 * 1100 * flightT * flightT) / flightT;
+      sfx.jump();
+      if (isHit) {
+        pr.hit = true;
+        const pts = 120 * skills.combo;
+        skills.score += pts; skills.combo = Math.min(3, skills.combo + 1);
+        sfx.swishClean();
+        spawnConfetti(pr.x, pr.y, ['#facc15', '#22c55e', '#ffffff']);
+        spawnFloatText(pr.x, pr.y - 36, `+${pts} RING!`, '#22c55e', 34);
+        skills.stage = 1;
+        skills.oop.phase = 'wait_pass';
+        skills.oop.cueTimer = Math.max(0.75, 1.4 - (skills.round - 1) * 0.1);
+        skills.oop.goActive = false;
+        skills.oop.goCuePlayed = false;
+        p1.x = skills.oop.zoneX;
+        ball.owner = p1;
+        showBanner('¡2. PASE (E/B) Y SALTA EN GO!');
+      } else {
+        skills.combo = 1;
+        sfx.miss();
+        spawnFloatText(p1.x, p1.y - 96, chargeValP1 < 0.5 ? 'SHORT!' : 'TOO STRONG!', '#ef4444', 28);
+        setTimeout(() => { if (gameType === 'skills' && skills.stage === 0 && mode === 'play') ball.owner = p1; }, 650);
+      }
+      return;
+    }
+
+    if (ball.owner !== p1) return;
     const rhx = rightHoopX(), hy = hoopY();
     const params = getShotParams(p1, rhx);
     const is3 = params.is3 || gameType === '3pt';
@@ -1129,7 +1197,7 @@
     document.getElementById('btnStealIcon').textContent = '📤';
     document.getElementById('btnStealLbl').textContent = 'PASE';
     document.getElementById('btnPwr').style.display = 'none';
-    document.getElementById('btnJumpLbl').textContent = 'SALTA/TIRO';
+    document.getElementById('btnJumpLbl').textContent = 'FUERZA/GO';
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
     document.getElementById('pauseOverlay').classList.add('hidden');
@@ -1212,10 +1280,10 @@
     if (quizQueue.length === 0) {
       document.getElementById('quizOverlay').classList.add('hidden');
       if (gameType === '3pt') setupContestSpotP1();
-      else if (gameType === 'skills') { p1.x = W * 0.14; ball.owner = p1; }
+      else if (gameType === 'skills') { p1.x = W * 0.24; ball.owner = p1; }
       else resetPositions();
       mode = 'play';
-      showBanner(gameType === 'skills' ? `RONDA ${skills.round}: ¡CONOS!` : (gameType === '3pt' ? '¡A TIRAR!' : (matchHalf === 2 ? '¡2ª PARTE! (A 30 PTS)' : '¡1ª PARTE! (DESC. 15)')));
+      showBanner(gameType === 'skills' ? `RONDA ${skills.round}: ¡AL ANILLO!` : (gameType === '3pt' ? '¡A TIRAR!' : (matchHalf === 2 ? '¡2ª PARTE! (A 30 PTS)' : '¡1ª PARTE! (DESC. 15)')));
       return;
     }
     const q = quizQueue[0];
@@ -1382,10 +1450,16 @@
           shockwaves.push({ x: d.hoopX, y: d.hoopY + 6, life: 1 });
           if (gameType === 'skills') {
             rimBounceR = 1.45; netSwingR = 1.6; fireNetR = 1.8;
-            const pts = 150 * skills.combo; skills.score += pts;
+            const pts = d.pts; skills.score += pts;
             spawnConfetti(d.hoopX, d.hoopY, ['#facc15', '#a855f7', '#ffffff']);
             spawnFloatText(d.hoopX, d.hoopY - 40, `+${pts} 💥`, '#facc15', 52);
             activeDunk = null;
+            if (skills.stage === 2) {
+              // Alley-Oop dunk landed -> advance to Moving Golden Ring
+              showBanner('¡3. SALTA AL ARO DORADO!');
+              return;
+            }
+            // Final dunk completed -> next infinite round!
             skills.round += 1;
             if ((skills.round - 1) % 2 === 0) {
               setupSkillsRound(false);
@@ -1411,7 +1485,7 @@
       return;
     }
 
-    // --- DYNAMIC SKILLS CHALLENGE UPDATE ---
+    // --- v28 SKILLS CHALLENGE UPDATE ---
     if (gameType === 'skills' && !skills.done) {
       skills.timeLeft -= rawDt;
       if (skills.timeLeft <= 0) { skills.timeLeft = 0; sfx.buzzer(); finishSkills(); return; }
@@ -1419,52 +1493,29 @@
       if (keys['KeyA'] || keys['ArrowLeft'] || padMove[0].left) { p1.vx = -spd; p1.facing = -1; }
       if (keys['KeyD'] || keys['ArrowRight'] || padMove[0].right) { p1.vx = spd; p1.facing = 1; }
 
-      if (skills.stage === 0) {
-        // 1. Cones: MUST jump over or CROSS! Walking hits cone & resets combo
-        skills.cones.forEach(c => {
-          if (c.warnCd > 0) c.warnCd -= rawDt;
-          if (!c.hit && Math.abs(p1.x - c.x) < 28) {
-            if (!p1.grounded && p1.y < FLOOR_Y - 24) {
-              c.hit = true;
-              const pts = 50 * skills.combo;
-              skills.score += pts; skills.combo = Math.min(3, skills.combo + 1);
-              sfx.ding(); spawnConfetti(c.x, FLOOR_Y - 20, ['#22c55e', '#facc15']);
-              spawnFloatText(c.x, FLOOR_Y - 68, `+${pts}`, '#22c55e', 30);
-            } else if (c.warnCd <= 0) {
-              c.warnCd = 0.8; skills.combo = 1; p1.vx = -p1.facing * 90;
-              spawnFloatText(c.x, FLOOR_Y - 68, '¡SALTA O CROSS!', '#ef4444', 22);
-              sfx.miss();
-            }
+      if (skills.stage === 1) {
+        const oop = skills.oop;
+        p1.x = oop.zoneX; p1.facing = 1;
+        if (oop.phase === 'go_window') {
+          oop.ballT += rawDt;
+          const u = Math.min(1, oop.ballT / oop.ballDur);
+          const arc = Math.sin(u * Math.PI) * 110;
+          oop.ballX = oop.passerX + (hoopY() ? (rightHoopX() - oop.passerX) * u : 0);
+          oop.ballY = (FLOOR_Y - 68) + ((hoopY() - 16) - (FLOOR_Y - 68)) * u - arc;
+          if (u >= 0.48 && !oop.goActive) {
+            oop.goActive = true;
+            if (!oop.goCuePlayed) { oop.goCuePlayed = true; sfx.goCue(); showBanner('¡GO! ¡SALTA!'); }
           }
-        });
-        if (skills.cones.every(c => c.hit)) { skills.stage = 1; showBanner('¡2. PASE PRECISO (E/B)!'); }
-      } else if (skills.stage === 1) {
-        // 2. Precision Pass past moving Jordan / LeBron defender!
-        const ps = skills.pass;
-        ps.defX += ps.dir * ps.spd * rawDt;
-        if (ps.defX > W * 0.66) ps.dir = -1;
-        if (ps.defX < W * 0.44) ps.dir = 1;
-        p2.x = ps.defX; p2.y = FLOOR_Y; p2.facing = ps.dir; p2.vx = ps.dir * ps.spd;
-
-        if (ps.flying) {
-          ps.ballX += 680 * rawDt;
-          ball.x = ps.ballX; ball.y = ps.ballY;
-          // Check interception by defender
-          if (Math.abs(ps.ballX - ps.defX) < 38) {
-            ps.flying = false; skills.combo = 1; ball.owner = p1;
-            sfx.block(); shake = 6;
-            spawnFloatText(ps.defX, FLOOR_Y - 120, '¡ROBO!', '#ef4444', 32);
-          } else if (ps.ballX >= ps.targetX) {
-            ps.flying = false;
-            const pts = 100 * skills.combo;
-            skills.score += pts; skills.combo = Math.min(3, skills.combo + 1);
-            sfx.swishClean(); spawnConfetti(ps.targetX, ps.targetY, ['#22c55e', '#facc15', '#ffffff']);
-            spawnFloatText(ps.targetX, ps.targetY - 30, `+${pts} PASE!`, '#22c55e', 34);
-            ball.owner = p1; skills.stage = 2; showBanner('¡3. SALTA AL ARO DORADO!');
+          if (u >= 1.0) {
+            skills.combo = 1;
+            oop.phase = 'wait_pass';
+            oop.goActive = false; oop.goCuePlayed = false;
+            ball.owner = p1;
+            sfx.miss();
+            spawnFloatText(p1.x, p1.y - 96, 'LATE!', '#ef4444', 28);
           }
         }
       } else if (skills.stage === 2) {
-        // 3. Moving Golden Ring Jump
         const rg = skills.ring;
         rg.t += rawDt * rg.spd;
         rg.y = rg.baseY + Math.sin(rg.t) * 28;
@@ -1637,7 +1688,7 @@
     if (ball.owner) {
       const o = ball.owner;
       ball.x = o.x + o.facing * 28; ball.y = o.y - 44 + Math.sin(performance.now() * 0.015) * 10; ball.rot += o.vx * dt * 0.03; ball.trail = [];
-    } else if (!(gameType === 'skills' && skills.stage === 1 && skills.pass.flying)) {
+    } else if (!(gameType === 'skills' && skills.stage === 1 && skills.oop.phase === 'go_window')) {
       ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot }); if (ball.trail.length > 5) ball.trail.shift();
       ball.vy += 1100 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
       if (ball.y + ball.r > FLOOR_Y) { ball.y = FLOOR_Y - ball.r; if (Math.abs(ball.vy) > 90) { ball.squash = 1; sfx.bounce(); spawnDust(ball.x, FLOOR_Y, 2); } ball.vy *= -0.72; ball.vx *= 0.88; }
@@ -1674,9 +1725,8 @@
           }
         }
       }
-      if (gameType === 'match' || gameType === 'skills') {
-        [p1].forEach(p => { if (p.freeze > 0 || p.stun > 0 || p.pickupCd > 0) return; if (Math.hypot(ball.x - p.x, ball.y - (p.y - 50)) < 46 && ball.vy > -120) ball.owner = p; });
-        if (gameType === 'match' && p2.freeze <= 0 && p2.stun <= 0 && p2.pickupCd <= 0 && Math.hypot(ball.x - p2.x, ball.y - (p2.y - 50)) < 46 && ball.vy > -120) ball.owner = p2;
+      if (gameType === 'match') {
+        [p1, p2].forEach(p => { if (p.freeze > 0 || p.stun > 0 || p.pickupCd > 0) return; if (Math.hypot(ball.x - p.x, ball.y - (p.y - 50)) < 46 && ball.vy > -120) ball.owner = p; });
       }
 
       const allowScore = ball.shotQuality !== 'red';
@@ -1946,33 +1996,38 @@
     ctx.beginPath(); ctx.moveTo(W * 0.5, FLOOR_Y); ctx.lineTo(W * 0.5, H); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(W * 0.5, midY, 82, 32, 0, 0, Math.PI * 2); ctx.stroke();
 
-    // --- DRAW DYNAMIC SKILLS PROPS ---
+    // --- v28 SKILLS CHALLENGE PROPS ---
     if (gameType === 'skills' && mode === 'play') {
-      if (skills.stage === 0) {
-        skills.cones.forEach(c => {
-          ctx.save(); ctx.fillStyle = c.hit ? '#22c55e' : '#f97316'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(c.x - 16, FLOOR_Y + 6); ctx.lineTo(c.x, FLOOR_Y - 38); ctx.lineTo(c.x + 16, FLOOR_Y + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
-          ctx.fillText(c.hit ? '✓' : '↑', c.x, FLOOR_Y - 8); ctx.restore();
-        });
+      if (skills.stage === 0 && !skills.powerRing.hit) {
+        const pr = skills.powerRing;
+        const pulse = 1 + Math.sin(nowSec * 7) * 0.08;
+        ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(250,204,21,0.22)';
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * 0.45, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('ANILLO', pr.x, pr.y + 4);
+        ctx.restore();
       } else if (skills.stage === 1) {
-        // Target circle behind Jordan/LeBron defender
-        const ps = skills.pass;
+        const oop = skills.oop;
         ctx.save();
-        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(34,197,94,0.22)';
-        ctx.beginPath(); ctx.arc(ps.targetX, ps.targetY, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('PASE', ps.targetX, ps.targetY + 4);
+        // Jump zone marker
+        ctx.fillStyle = oop.goActive ? 'rgba(34,197,94,0.42)' : 'rgba(250,204,21,0.28)';
+        ctx.strokeStyle = oop.goActive ? '#22c55e' : '#facc15'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(oop.zoneX, FLOOR_Y + 6, 44, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(oop.phase === 'wait_pass' ? '1. PASE (E/B)' : (oop.goActive ? '¡GO! ↑' : 'ESPERA...'), oop.zoneX, FLOOR_Y + 28);
+        // Passer buddy on left-mid
+        drawSidelineBuddy(oop.passerX, coachSprites.p2, '#38bdf8', oop.phase === 'go_window' ? 1 : 0);
+        if (oop.goActive) {
+          ctx.font = '900 40px system-ui'; ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+          ctx.strokeText('¡GO!', oop.zoneX, FLOOR_Y - 165); ctx.fillText('¡GO!', oop.zoneX, FLOOR_Y - 165);
+        }
         ctx.restore();
       } else if (skills.stage === 2 && !skills.ring.hit) {
         const rg = skills.ring;
         ctx.save();
-        // Ground jump marker directly beneath ring
         ctx.fillStyle = 'rgba(250,204,21,0.3)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.ellipse(rg.x, FLOOR_Y + 6, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('↑ SALTA AQUÍ', rg.x, FLOOR_Y + 26);
-        // Moving Golden Ring
+        ctx.fillStyle = '#fff'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('↑ SALTA AQUÍ', rg.x, FLOOR_Y + 26);
         ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(250,204,21,0.26)';
         ctx.beginPath(); ctx.arc(rg.x, rg.y, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#0f172a'; ctx.font = '900 16px system-ui'; ctx.fillText('★', rg.x, rg.y + 6);
@@ -1985,7 +2040,6 @@
         ctx.fillText(skills.isMoney ? 'DORADA x2!' : '¡TIRA AQUÍ!', skills.spotX, FLOOR_Y + 26);
         ctx.restore();
       } else if (skills.stage === 4) {
-        // Animated arrows guiding to right hoop for final dunk!
         ctx.save(); ctx.fillStyle = '#facc15'; ctx.font = '900 22px system-ui'; ctx.textAlign = 'center';
         for (let i = 0; i < 3; i++) {
           const ax = W * 0.56 + i * 52 + ((nowSec * 60) % 24);
@@ -2018,8 +2072,7 @@
       ctx.fillStyle = '#a855f7'; ctx.font = '900 38px system-ui'; ctx.fillText(`${skills.score} PTS`, W * 0.5, sbY + 62);
       ctx.fillStyle = skills.timeLeft <= 6 ? '#ef4444' : '#facc15'; ctx.font = '900 18px system-ui';
       ctx.fillText(`⏱ ${Math.max(0, skills.timeLeft).toFixed(1)}s`, W * 0.5, sbY + 86);
-      // 5-Station Step Indicator
-      const steps = ['1.CONOS', '2.PASE', '3.ARO', '4.TIRO', '5.MATE'];
+      const steps = ['1.ANILLO', '2.OOP', '3.ARO', '4.TIRO', '5.MATE'];
       ctx.font = '900 9px system-ui';
       steps.forEach((lbl, i) => {
         const sx = sbX + (i + 0.5) * (sbW / 5);
@@ -2094,14 +2147,17 @@
       ctx.restore();
     });
 
-    if (chargingP1 && ball.owner === p1) drawChargeUI(p1, rightHoopX(), chargeValP1, false, ball);
+    if (chargingP1 && ball.owner === p1) {
+      const targetX = (gameType === 'skills' && skills.stage === 0) ? skills.powerRing.x : rightHoopX();
+      drawChargeUI(p1, targetX, chargeValP1, false, ball);
+    }
     if (chargingP2) {
       if (gameType === '3pt' && cpuBall.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, cpuBall);
       else if (gameType === 'match' && ball.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, ball);
     }
 
     drawPlayer(p1, p1Meta, 'p1', gameType === '3pt' ? contest.p1Streak : streak.p1);
-    if (gameType !== 'skills' || skills.stage === 1) {
+    if (gameType !== 'skills') {
       drawPlayer(p2, p2Meta, 'p2', gameType === '3pt' ? contest.p2Streak : streak.p2);
     }
 
@@ -2141,7 +2197,11 @@
     const isMoney = (gameType === '3pt' && contest.p1Money) || (gameType === 'skills' && skills.isMoney);
     const isHotBall = (p1.fire > 0 || p2.fire > 0 || (gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3 || streak.p2 >= 3);
     if (!ball.owner && ball.trail.length > 0) ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.3, 0, isMoney); });
-    drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney);
+    if (gameType === 'skills' && skills.stage === 1 && skills.oop.phase === 'go_window') {
+      drawBasketball(skills.oop.ballX, skills.oop.ballY, ball.r, nowSec * 12, true, 1, 0, false);
+    } else {
+      drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney);
+    }
 
     drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
