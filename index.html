@@ -62,10 +62,12 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); text-shadow: 0 1px 3px rgba(0,0,0,0.6);
     }
+    .tbtn.bigshoot { width: 84px; height: 68px; font-size: 20px; border-width: 3px; }
     .tbtn small { font-size: 8px; font-weight: 900; letter-spacing: 0.3px; margin-top: 1px; opacity: 0.92; }
     .tbtn.steal { border-color: rgba(251, 146, 60, 0.8); background: rgba(234, 88, 12, 0.28); font-size: 17px; }
     .tbtn.feint { border-color: rgba(192, 132, 252, 0.8); background: rgba(168, 85, 247, 0.26); font-size: 17px; }
-    .tbtn.p2btn { border-color: rgba(56, 189, 248, 0.85); background: rgba(14, 165, 233, 0.22); }
+    .tbtn.p2btn { border-color: rgba(56, 189, 248, 0.85); background: rgba(14, 165, 233, 0.28); }
+    .tbtn.p1btn { border-color: rgba(250, 204, 21, 0.9); background: rgba(239, 68, 68, 0.32); }
     .tbtn.cooldown { opacity: 0.32; filter: grayscale(0.8); }
     .tbtn:active, .tbtn.pressed { background: rgba(250,204,21,0.78); color: #0f172a; border-color: #fff; text-shadow: none; }
     .hidden-ctrl { display: none !important; }
@@ -77,11 +79,11 @@
     .overlay.hidden { display: none !important; pointer-events: none !important; }
     .card {
       background: #ffffff; border: 4px solid #0f172a; border-radius: 20px;
-      padding: 18px 22px; max-width: 490px; width: 100%; text-align: center;
+      padding: 18px 22px; max-width: 500px; width: 100%; text-align: center;
       box-shadow: 0 8px 0 #0f172a; position: relative; z-index: 101; max-height: 92dvh; overflow-y: auto;
     }
     .title { font-size: 26px; font-weight: 900; color: #0f172a; margin-bottom: 4px; letter-spacing: -0.5px; }
-    .subtitle { font-size: 12px; color: #475569; margin-bottom: 12px; font-weight: 700; }
+    .subtitle { font-size: 12px; color: #475569; margin-bottom: 12px; font-weight: 700; line-height: 1.45; }
     .record-badge {
       display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px;
       background: #fef9c3; color: #854d0e; border: 2px solid #eab308; font-size: 11px; font-weight: 900;
@@ -93,16 +95,17 @@
       background: #e2e8f0; color: #0f172a; font-size: 12px; font-weight: 900; box-shadow: 0 2px 0 #0f172a;
     }
     .diff-btn.active { background: #facc15; color: #0f172a; transform: translateY(1px); }
-    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
     .btn-main {
-      padding: 11px 16px; border-radius: 12px; border: 3px solid #0f172a;
+      padding: 11px 14px; border-radius: 12px; border: 3px solid #0f172a;
       font-size: 13px; font-weight: 900; box-shadow: 0 4px 0 #0f172a; transition: transform .08s;
     }
     .btn-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
     .btn-play { background: #ef4444; color: #fff; }
     .btn-2p { background: #0ea5e9; color: #fff; }
     .btn-3pt { background: #facc15; color: #0f172a; }
-    .btn-wb { background: #22c55e; color: #0f172a; margin-top: 10px; padding: 8px 16px; font-size: 12px; }
+    .btn-3pt2 { background: #f97316; color: #fff; }
+    .btn-wb { background: #22c55e; color: #0f172a; margin-top: 8px; padding: 8px 16px; font-size: 12px; }
     .pause-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
     .pill {
       padding: 9px 10px; border-radius: 12px; font-size: 12px; font-weight: 900;
@@ -150,6 +153,7 @@
 
   <div id="assetWarn">Fallback silhouettes active — check assets/player.png &amp; assets/rival.png</div>
 
+  <!-- 1P Match / 1P 3PT Controls -->
   <div class="touch-controls" id="ctrl1P">
     <div class="touch-pad" id="movePad1P">
       <div class="tbtn" id="btnLeft">←</div>
@@ -162,6 +166,7 @@
     </div>
   </div>
 
+  <!-- 2P Match Controls -->
   <div class="touch-controls hidden-ctrl" id="ctrl2P">
     <div class="touch-pad">
       <div class="tbtn" id="p1Left2">←</div>
@@ -176,6 +181,16 @@
       <div class="tbtn feint p2btn" id="p2Feint2">↻<small>P2</small></div>
       <div class="tbtn steal p2btn" id="p2Steal2">✋<small>P2</small></div>
       <div class="tbtn p2btn" id="p2Jump2">↑<small>P2</small></div>
+    </div>
+  </div>
+
+  <!-- 2P 3-Point Contest Dedicated Buttons (One per player!) -->
+  <div class="touch-controls hidden-ctrl" id="ctrl3PT2P">
+    <div class="touch-pad">
+      <div class="tbtn p2btn bigshoot" id="c3p2Shoot">↑<small>P2 #99 (I)</small></div>
+    </div>
+    <div class="touch-pad">
+      <div class="tbtn p1btn bigshoot" id="c3p1Shoot">↑<small>P1 #33 (W)</small></div>
     </div>
   </div>
 
@@ -201,7 +216,7 @@
       <div class="subtitle">World League • Romareda #33 vs Sharks #99</div>
       <div class="record-badge" id="menuRecordBadge">🏆 RÉCORD 3PT: 0 PTS</div>
 
-      <div class="diff-label">CPU Difficulty (Torneo &amp; 3PT)</div>
+      <div class="diff-label">CPU Difficulty (Torneo &amp; 3PT 1P)</div>
       <div class="diff-row">
         <button class="diff-btn" id="diffEasy" type="button">MALO</button>
         <button class="diff-btn active" id="diffNormal" type="button">NORMAL</button>
@@ -211,7 +226,10 @@
       <div class="btn-row">
         <button class="btn-main btn-play" id="start1pBtn" type="button">1P TORNEO</button>
         <button class="btn-main btn-2p" id="start2pBtn" type="button">2P LOCAL</button>
-        <button class="btn-main btn-3pt" id="start3ptBtn" type="button">🎯 CONCURSO 3PT</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn-main btn-3pt" id="start3ptBtn" type="button">🎯 3PT 1P (vs CPU)</button>
+        <button class="btn-main btn-3pt2" id="start3pt2pBtn" type="button">🎯 3PT 2P LOCAL</button>
       </div>
       <button class="btn-main btn-wb" id="openWbBtn" type="button">📖 WORD BOOK (Units 5 &amp; 6)</button>
       <p style="font-size:11px; color:#64748b; margin-top:10px; line-height:1.4;">
@@ -259,7 +277,6 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Personal 3PT Best Record (localStorage)
   const RECORD_KEY = 'hoopsQuest_3pt_best';
   let best3pt = 0;
   try { best3pt = parseInt(localStorage.getItem(RECORD_KEY) || '0', 10) || 0; } catch (e) {}
@@ -380,6 +397,7 @@
     jump: () => tone(240, 0.11, 'sine', 0.09, 340),
     feint: () => { tone(360, 0.06, 'sine', 0.14, 640); setTimeout(() => tone(260, 0.09, 'triangle', 0.12, 160), 70); },
     swish: () => { playNoise(0.22, 2600, 1.4, 0.18); tone(620, 0.12, 'triangle', 0.07, 940); },
+    swishClean: () => { playNoise(0.26, 3200, 1.8, 0.22); tone(840, 0.15, 'triangle', 0.09, 1180); },
     dunk: () => { tone(120, 0.28, 'sawtooth', 0.2, 48); playNoise(0.18, 900, 1.0, 0.14); },
     steal: () => { tone(360, 0.07, 'square', 0.09); playNoise(0.06, 1500, 2.0, 0.08); },
     block: () => { tone(160, 0.12, 'sawtooth', 0.18, 70); playNoise(0.08, 1100, 1.5, 0.12); },
@@ -482,23 +500,26 @@
   let currentVocab = null, lastShotValue = 2, lastShooter = null, bonusCtx = null, pendingBonus = null, nextPossession = null;
   let lastTickSec = -1;
 
-  // 3-Point Contest 1v1 State (40s base + quiz time bonus + money ball rack + hot streak + sudden death!)
-  const SPOTS_3PT = [
-    { name: 'ESQUINA', xFrac: 0.62, diffLabel: 'FÁCIL', greenHalf: 0.20, yellowHalf: 0.34, speed: 1.00, flightT: 0.78 },
-    { name: '45° ALA', xFrac: 0.50, diffLabel: 'MEDIA', greenHalf: 0.14, yellowHalf: 0.27, speed: 1.38, flightT: 0.90 },
-    { name: 'FRONTAL', xFrac: 0.38, diffLabel: 'DIFÍCIL', greenHalf: 0.095, yellowHalf: 0.21, speed: 1.75, flightT: 1.02 },
-    { name: 'MEDIA PISTA', xFrac: 0.27, diffLabel: 'EXTREMA', greenHalf: 0.065, yellowHalf: 0.16, speed: 2.15, flightT: 1.14 }
+  // Strictly separated halves so P1 and P2/CPU NEVER overlap!
+  const SPOTS_3PT_P1 = [
+    { name: 'ESQUINA', xFrac: 0.68, diffLabel: 'FÁCIL', greenHalf: 0.20, yellowHalf: 0.34, speed: 1.00, flightT: 0.78 },
+    { name: '45° ALA', xFrac: 0.63, diffLabel: 'MEDIA', greenHalf: 0.14, yellowHalf: 0.27, speed: 1.38, flightT: 0.88 },
+    { name: 'FRONTAL', xFrac: 0.58, diffLabel: 'DIFÍCIL', greenHalf: 0.095, yellowHalf: 0.21, speed: 1.75, flightT: 0.96 },
+    { name: 'LEJANO',  xFrac: 0.54, diffLabel: 'EXTREMA', greenHalf: 0.065, yellowHalf: 0.16, speed: 2.15, flightT: 1.06 }
   ];
+  const SPOTS_3PT_P2 = [
+    { name: 'ESQUINA', xFrac: 0.32, diffLabel: 'FÁCIL', greenHalf: 0.20, yellowHalf: 0.34, speed: 1.00, flightT: 0.78 },
+    { name: '45° ALA', xFrac: 0.37, diffLabel: 'MEDIA', greenHalf: 0.14, yellowHalf: 0.27, speed: 1.38, flightT: 0.88 },
+    { name: 'FRONTAL', xFrac: 0.42, diffLabel: 'DIFÍCIL', greenHalf: 0.095, yellowHalf: 0.21, speed: 1.75, flightT: 0.96 },
+    { name: 'LEJANO',  xFrac: 0.46, diffLabel: 'EXTREMA', greenHalf: 0.065, yellowHalf: 0.16, speed: 2.15, flightT: 1.06 }
+  ];
+
   let contest = {
     preQuizLeft: 0, preQuizCorrect: 0,
     timeLeft: 40,
-    shotIndex: 0,
-    p1Score: 0, p1Made: 0, p1Attempts: 0, p1Streak: 0,
-    p2Score: 0, p2Attempts: 0, p2Timer: 2.4, p2BallActive: false, p2Result: null,
-    isMoneyBall: false,
-    waitingReset: 0,
-    scoredThisShot: false,
-    spotIdx: 0,
+    p1Score: 0, p1Made: 0, p1Attempts: 0, p1Streak: 0, p1BestStreak: 0, p1ShotIdx: 0, p1SpotIdx: 0, p1Wait: 0, p1Scored: false, p1Money: false,
+    p2Score: 0, p2Made: 0, p2Attempts: 0, p2Streak: 0, p2BestStreak: 0, p2ShotIdx: 0, p2SpotIdx: 0, p2Wait: 0, p2Scored: false, p2Money: false,
+    p2TargetX: null, p2Timer: 2.2,
     suddenDeath: false
   };
 
@@ -507,6 +528,7 @@
   let chargingP2 = false, chargeValP2 = 0, chargeDirP2 = 1;
 
   const boardFlashes = [];
+  const swishRings = [];
   const feintGhosts = [];
   const clouds = [{ x: 0.14, y: 70, s: 1.0, spd: 0.0045 }, { x: 0.48, y: 52, s: 0.78, spd: 0.003 }, { x: 0.78, y: 82, s: 1.15, spd: 0.0052 }];
   const birds = [{ x: 0.2, y: 120, spd: 0.028 }, { x: 0.65, y: 105, spd: 0.022 }];
@@ -517,14 +539,17 @@
   function threePtLeftX() { return W * 0.34; }
   function threePtRightX() { return W * 0.66; }
 
+  function isClutchTime() {
+    return gameType === '3pt' && (contest.suddenDeath || (contest.timeLeft <= 10 && contest.timeLeft > 0));
+  }
   function isMoneyIndex(idx) {
-    if (contest.suddenDeath) return true;
+    if (isClutchTime()) return true;
     return ((idx + 1) % 3 === 0);
   }
 
   function getShotParams(player, targetHoopX) {
     if (gameType === '3pt') {
-      const sp = SPOTS_3PT[contest.spotIdx];
+      const sp = player === p1 ? SPOTS_3PT_P1[contest.p1SpotIdx] : SPOTS_3PT_P2[contest.p2SpotIdx];
       return { greenHalf: sp.greenHalf, yellowHalf: sp.yellowHalf, speed: sp.speed, flightT: sp.flightT, label: sp.diffLabel, is3: true };
     }
     const frac = Math.abs(player.x - targetHoopX) / Math.max(1, W);
@@ -536,8 +561,7 @@
   const p1 = { x: 240, y: FLOOR_Y, vx: 0, vy: 0, w: 68, h: 102, facing: 1, grounded: true, freeze: 0, stun: 0, fire: 0, speed: 0, spin: 0, spinDur: 0, pickupCd: 0, stealCd: 0, feintT: 0, feintCd: 0, dunking: false, dunkTargetX: null, runPhase: 0, landSquash: 0, celebrate: 0 };
   const p2 = { x: 700, y: FLOOR_Y, vx: 0, vy: 0, w: 74, h: 112, facing: -1, grounded: true, freeze: 0, stun: 0, fire: 0, speed: 0, spin: 0, spinDur: 0, pickupCd: 0, stealCd: 0, feintT: 0, feintCd: 0, shootCd: 0, dunking: false, dunkTargetX: null, runPhase: 0, landSquash: 0, celebrate: 0 };
   const ball = { x: 480, y: 200, vx: 0, vy: 0, r: 12, owner: null, rot: 0, rimHitCd: 0, boardHitCd: 0, squash: 0, trail: [], shotQuality: 'green' };
-  // Rival's separate basketball during 3-Point Contest 1v1!
-  const cpuBall = { x: 200, y: 200, vx: 0, vy: 0, r: 11, rot: 0, active: false, scored: false, quality: 'green', isMoney: false };
+  const cpuBall = { x: 200, y: 200, vx: 0, vy: 0, r: 12, rot: 0, owner: null, active: false, scored: false, quality: 'green', isMoney: false, trail: [] };
   const orbs = [], particles = [], dusts = [];
   let orbTimer = 0;
   const keys = {};
@@ -598,7 +622,7 @@
   function startChargeOrJumpP1() {
     if (mode !== 'play' || pendingBonus || p1.freeze > 0 || p1.stun > 0) return;
     if (gameType === '3pt') {
-      if (contest.waitingReset > 0 || ball.owner !== p1) return;
+      if (contest.p1Wait > 0 || ball.owner !== p1) return;
       if (!chargingP1) { chargingP1 = true; chargeValP1 = 0.14; chargeDirP1 = 1; }
       return;
     }
@@ -632,18 +656,23 @@
     ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT;
     ball.rimHitCd = isGreen ? 0.95 : 0.08;
     sfx.jump();
-    if (isGreen) { spawnConfetti(ball.x, ball.y, ['#22c55e', '#facc15', '#ffffff']); showBanner(is3 ? 'FROM DOWNTOWN! 🎯' : 'PERFECT! 🎯'); }
-    else if (ball.shotQuality === 'red') { sfx.miss(); showBanner('¡MAL TIRO! (ROJO)'); }
+    if (isGreen) { spawnConfetti(ball.x, ball.y, ['#22c55e', '#facc15', '#ffffff']); }
+    else if (ball.shotQuality === 'red') { sfx.miss(); if (gameType !== '3pt') showBanner('¡MAL TIRO! (ROJO)'); }
 
     if (gameType === '3pt') {
       contest.p1Attempts += 1;
-      contest.waitingReset = 1.45;
-      contest.scoredThisShot = false;
+      contest.p1Wait = 1.4;
+      contest.p1Scored = false;
     }
   }
 
   function startChargeOrJumpP2() {
-    if (gameType === '3pt' || mode !== 'play' || pendingBonus || p2.freeze > 0 || p2.stun > 0) return;
+    if (mode !== 'play' || pendingBonus || p2.freeze > 0 || p2.stun > 0) return;
+    if (gameType === '3pt') {
+      if (!is2P || contest.p2Wait > 0 || cpuBall.owner !== p2) return;
+      if (!chargingP2) { chargingP2 = true; chargeValP2 = 0.14; chargeDirP2 = 1; }
+      return;
+    }
     const lhx = leftHoopX();
     if (ball.owner === p2) {
       if (Math.abs(p2.x - lhx) < 235) { performDunk(p2, lhx, 'p2', streak.p2 >= 3 ? 3 : 2); return; }
@@ -653,6 +682,26 @@
 
   function releaseChargeShotP2() {
     if (!chargingP2) return; chargingP2 = false;
+    if (gameType === '3pt') {
+      if (!is2P || cpuBall.owner !== p2) return;
+      const lhx = leftHoopX(), hy = hoopY();
+      const params = getShotParams(p2, lhx);
+      const dx = lhx - cpuBall.x, sweet = Math.abs(chargeValP2 - 0.5);
+      const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
+      let missOffset = 0;
+      if (!isGreen && !isYellow) { missOffset = (chargeValP2 < 0.5 ? 1 : -1) * (58 + (sweet - params.yellowHalf) * 145); cpuBall.quality = 'red'; }
+      else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; cpuBall.quality = 'yellow'; }
+      else cpuBall.quality = 'green';
+      const flightT = params.flightT;
+      if (p2.grounded) { p2.vy = -440; p2.grounded = false; spawnDust(p2.x, FLOOR_Y, 4); }
+      cpuBall.owner = null; cpuBall.active = true; cpuBall.scored = false; cpuBall.isMoney = contest.p2Money; cpuBall.trail = [];
+      cpuBall.vx = (dx + missOffset) / flightT;
+      cpuBall.vy = (hy - cpuBall.y - 0.5 * 1100 * flightT * flightT) / flightT;
+      sfx.jump();
+      contest.p2Attempts += 1; contest.p2Wait = 1.4; contest.p2Scored = false;
+      return;
+    }
+
     if (ball.owner !== p2) return;
     const lhx = leftHoopX(), hy = hoopY();
     const params = getShotParams(p2, lhx);
@@ -675,7 +724,7 @@
 
   function openPause() {
     if (mode !== 'play') return; mode = 'pause';
-    document.getElementById('pauseStage').textContent = gameType === '3pt' ? 'CONCURSO DE TRIPLES 1v1' : (is2P ? '2P LOCAL' : STAGES[stageIdx].name);
+    document.getElementById('pauseStage').textContent = gameType === '3pt' ? (is2P ? 'CONCURSO 3PT (2P)' : 'CONCURSO 3PT (1P)') : (is2P ? '2P LOCAL' : STAGES[stageIdx].name);
     document.getElementById('pauseOverlay').classList.remove('hidden');
   }
   function closePause() { if (mode !== 'pause') return; document.getElementById('pauseOverlay').classList.add('hidden'); mode = 'play'; }
@@ -721,6 +770,8 @@
   bindTouch('p2Jump2', null, startChargeOrJumpP2, releaseChargeShotP2);
   bindTouch('p2Steal2', null, () => triggerSteal(p2, p1), null);
   bindTouch('p2Feint2', null, () => triggerFeint(p2, p1), null);
+  bindTouch('c3p1Shoot', null, startChargeOrJumpP1, releaseChargeShotP1);
+  bindTouch('c3p2Shoot', null, startChargeOrJumpP2, releaseChargeShotP2);
 
   function startGame(twoPlayer, keepStage = false) {
     initAudio(); gameType = 'match'; is2P = twoPlayer;
@@ -728,14 +779,15 @@
     score = { p1: 0, p2: 0 }; streak = { p1: 0, p2: 0 };
     matchTime = 120; shotClock = 12; overtime = false; lastTickSec = -1;
     bonusCtx = null; pendingBonus = null; nextPossession = null;
-    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0;
-    chargingP1 = false; chargingP2 = false; cpuBall.active = false;
+    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0;
+    chargingP1 = false; chargingP2 = false; cpuBall.active = false; cpuBall.owner = null;
     document.getElementById('movePad1P').style.display = 'flex';
     document.getElementById('btnFeint').style.display = 'flex';
     document.getElementById('btnSteal').style.display = 'flex';
     document.getElementById('btnJumpLbl').textContent = 'DUNK';
     document.getElementById('ctrl1P').classList.toggle('hidden-ctrl', is2P);
     document.getElementById('ctrl2P').classList.toggle('hidden-ctrl', !is2P);
+    document.getElementById('ctrl3PT2P').classList.add('hidden-ctrl');
     resetPositions(); mode = 'play';
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('pauseOverlay').classList.add('hidden');
@@ -744,47 +796,70 @@
     document.getElementById('wbOverlay').classList.add('hidden');
   }
 
-  function start3PtContest() {
-    initAudio(); gameType = '3pt'; is2P = false; lastTickSec = -1;
+  function start3PtContest(twoPlayer) {
+    initAudio(); gameType = '3pt'; is2P = !!twoPlayer; lastTickSec = -1;
     contest = {
-      preQuizLeft: 3, preQuizCorrect: 0,
+      preQuizLeft: is2P ? 0 : 3, preQuizCorrect: 0,
       timeLeft: 40,
-      shotIndex: 0,
-      p1Score: 0, p1Made: 0, p1Attempts: 0, p1Streak: 0,
-      p2Score: 0, p2Attempts: 0, p2Timer: 2.2, p2BallActive: false, p2Result: null,
-      isMoneyBall: false,
-      waitingReset: 0,
-      scoredThisShot: false,
-      spotIdx: 0,
+      p1Score: 0, p1Made: 0, p1Attempts: 0, p1Streak: 0, p1BestStreak: 0, p1ShotIdx: 0, p1SpotIdx: 0, p1Wait: 0, p1Scored: false, p1Money: false,
+      p2Score: 0, p2Made: 0, p2Attempts: 0, p2Streak: 0, p2BestStreak: 0, p2ShotIdx: 0, p2SpotIdx: 0, p2Wait: 0, p2Scored: false, p2Money: false,
+      p2TargetX: null, p2Timer: 2.2,
       suddenDeath: false
     };
-    cpuBall.active = false;
-    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0;
-    document.getElementById('ctrl1P').classList.remove('hidden-ctrl');
-    document.getElementById('ctrl2P').classList.add('hidden-ctrl');
-    document.getElementById('movePad1P').style.display = 'none';
-    document.getElementById('btnFeint').style.display = 'none';
-    document.getElementById('btnSteal').style.display = 'none';
-    document.getElementById('btnJumpLbl').textContent = 'SHOOT';
+    cpuBall.active = false; cpuBall.owner = null; cpuBall.trail = [];
+    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0;
+    chargingP1 = false; chargingP2 = false;
+
+    if (is2P) {
+      document.getElementById('ctrl1P').classList.add('hidden-ctrl');
+      document.getElementById('ctrl2P').classList.add('hidden-ctrl');
+      document.getElementById('ctrl3PT2P').classList.remove('hidden-ctrl');
+    } else {
+      document.getElementById('ctrl1P').classList.remove('hidden-ctrl');
+      document.getElementById('ctrl2P').classList.add('hidden-ctrl');
+      document.getElementById('ctrl3PT2P').classList.add('hidden-ctrl');
+      document.getElementById('movePad1P').style.display = 'none';
+      document.getElementById('btnFeint').style.display = 'none';
+      document.getElementById('btnSteal').style.display = 'none';
+      document.getElementById('btnJumpLbl').textContent = 'SHOOT';
+    }
+
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
     document.getElementById('pauseOverlay').classList.add('hidden');
-    // Rival stands on left side of court ready to shoot
-    p2.x = W * 0.34; p2.y = FLOOR_Y; p2.vx = 0; p2.vy = 0; p2.facing = -1; p2.grounded = true; p2.spin = 0; p2.freeze = 0; p2.stun = 0;
-    openQuiz('3pt_pre', null);
+
+    if (is2P) {
+      setupContestSpotP1(); setupContestSpotP2(true);
+      mode = 'play'; showBanner('¡3PT 2P! ¡A TIRAR!');
+    } else {
+      setupContestSpotP2(true);
+      openQuiz('3pt_pre', null);
+    }
   }
 
-  function setupContestSpot() {
-    contest.spotIdx = Math.floor(contest.shotIndex / 2) % SPOTS_3PT.length;
-    const spot = SPOTS_3PT[contest.spotIdx];
-    contest.isMoneyBall = isMoneyIndex(contest.shotIndex);
+  function setupContestSpotP1() {
+    contest.p1SpotIdx = Math.floor(contest.p1ShotIdx / 2) % SPOTS_3PT_P1.length;
+    const spot = SPOTS_3PT_P1[contest.p1SpotIdx];
+    contest.p1Money = isMoneyIndex(contest.p1ShotIdx);
     p1.x = W * spot.xFrac; p1.y = FLOOR_Y; p1.vx = 0; p1.vy = 0; p1.facing = 1; p1.grounded = true; p1.spin = 0; p1.pickupCd = 0; p1.stun = 0; p1.dunking = false; p1.dunkTargetX = null;
     ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0; ball.trail = []; ball.shotQuality = 'green';
-    if (contest.suddenDeath) {
-      showBanner('⚡ MUERTE SÚBDITA • BOLA DORADA');
-    } else if (contest.isMoneyBall) {
-      showBanner(`★ BOLA DOBLE (x2) • ${spot.name}`);
+    if (contest.suddenDeath) showBanner('⚡ MUERTE SÚBDITA • BOLA DORADA');
+    else if (isClutchTime() && contest.p1ShotIdx % 2 === 0) showBanner('🔥 CLUTCH: ¡TODAS x2!');
+  }
+
+  function setupContestSpotP2(instant = false) {
+    contest.p2SpotIdx = Math.floor(contest.p2ShotIdx / 2) % SPOTS_3PT_P2.length;
+    const spot = SPOTS_3PT_P2[contest.p2SpotIdx];
+    contest.p2Money = isMoneyIndex(contest.p2ShotIdx);
+    const tx = W * spot.xFrac;
+    if (instant || is2P) {
+      p2.x = tx; p2.vx = 0; contest.p2TargetX = null;
+    } else {
+      contest.p2TargetX = tx; // CPU smoothly runs to the new spot!
     }
+    p2.y = FLOOR_Y; p2.vy = 0; p2.facing = -1; p2.grounded = true; p2.spin = 0; p2.freeze = 0; p2.stun = 0;
+    cpuBall.owner = p2; cpuBall.active = false; cpuBall.isMoney = contest.p2Money; cpuBall.trail = [];
+    cpuBall.x = p2.x - 28; cpuBall.y = p2.y - 44;
   }
 
   function resetPositions() {
@@ -799,10 +874,11 @@
 
   onTap(document.getElementById('start1pBtn'), () => startGame(false));
   onTap(document.getElementById('start2pBtn'), () => startGame(true));
-  onTap(document.getElementById('start3ptBtn'), () => start3PtContest());
-  onTap(document.getElementById('rematchBtn'), () => { if (gameType === '3pt') start3PtContest(); else startGame(is2P, true); });
+  onTap(document.getElementById('start3ptBtn'), () => start3PtContest(false));
+  onTap(document.getElementById('start3pt2pBtn'), () => start3PtContest(true));
+  onTap(document.getElementById('rematchBtn'), () => { if (gameType === '3pt') start3PtContest(is2P); else startGame(is2P, true); });
   function goMenu() {
-    mode = 'menu'; bonusCtx = null; pendingBonus = null; chargingP1 = false; chargingP2 = false; cpuBall.active = false;
+    mode = 'menu'; bonusCtx = null; pendingBonus = null; chargingP1 = false; chargingP2 = false; cpuBall.active = false; cpuBall.owner = null;
     updateRecordUI();
     document.getElementById('pauseOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
@@ -816,12 +892,10 @@
     sfx.swish(); coins += 10; document.getElementById('coinDisplay').textContent = '● ' + coins;
     vocabStats[currentVocab.ans].streak += 1;
     if (type === '3pt_pre') {
-      contest.preQuizCorrect += 1;
-      contest.timeLeft += 4;
-      contest.preQuizLeft -= 1;
+      contest.preQuizCorrect += 1; contest.timeLeft += 4; contest.preQuizLeft -= 1;
       setTimeout(() => {
         if (contest.preQuizLeft > 0) openQuiz('3pt_pre', null);
-        else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpot(); mode = 'play'; }
+        else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpotP1(); mode = 'play'; }
       }, 520);
       return;
     }
@@ -842,7 +916,7 @@
       contest.preQuizLeft -= 1;
       setTimeout(() => {
         if (contest.preQuizLeft > 0) openQuiz('3pt_pre', null);
-        else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpot(); mode = 'play'; }
+        else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpotP1(); mode = 'play'; }
       }, 1200);
       return;
     }
@@ -854,8 +928,7 @@
     mode = 'quiz'; bonusCtx = bonusInfo || null; chargingP1 = false; chargingP2 = false; currentVocab = pickNextVocab();
     const badge = document.getElementById('quizBadge'), benefit = document.getElementById('quizBenefit');
     if (type === '3pt_pre') {
-      badge.textContent = `🎯 CONCURSO 3PT (${4 - contest.preQuizLeft}/3)`;
-      badge.style.background = '#facc15';
+      badge.textContent = `🎯 CONCURSO 3PT (${4 - contest.preQuizLeft}/3)`; badge.style.background = '#facc15';
       benefit.textContent = `¡Acierta para sumar +4s AL RELOJ! (Tienes ${contest.timeLeft}s)`;
     } else if (bonusCtx) { badge.textContent = `⭐ BONUS x2 (+${bonusCtx.basePts} EXTRA)`; badge.style.background = '#facc15'; benefit.textContent = '¡Acierta para duplicar los puntos de tu canasta!'; }
     else if (type === 'freeze') { badge.textContent = '❄️ CONGELA'; badge.style.background = '#38bdf8'; benefit.textContent = '¡Acierta para CONGELAR al rival 5 segundos en un bloque de hielo!'; }
@@ -932,22 +1005,23 @@
   }
 
   function finish3PtContest() {
-    const isNewRec = contest.p1Score > best3pt;
-    if (isNewRec) {
-      best3pt = contest.p1Score;
-      try { localStorage.setItem(RECORD_KEY, String(best3pt)); } catch (e) {}
-    }
+    const isNewRec = !is2P && contest.p1Score > best3pt;
+    if (isNewRec) { best3pt = contest.p1Score; try { localStorage.setItem(RECORD_KEY, String(best3pt)); } catch (e) {} }
     const won = contest.p1Score > contest.p2Score;
     const earned = contest.p1Score * 4 + (won ? 20 : 0);
-    coins += earned;
-    document.getElementById('coinDisplay').textContent = '● ' + coins;
+    coins += earned; document.getElementById('coinDisplay').textContent = '● ' + coins;
     updateRecordUI();
 
+    const p1Pct = contest.p1Attempts > 0 ? Math.round((contest.p1Made / contest.p1Attempts) * 100) : 0;
+    const p2Pct = contest.p2Attempts > 0 ? Math.round((contest.p2Made / contest.p2Attempts) * 100) : 0;
+
     mode = 'win';
-    document.getElementById('winTitle').textContent = won ? '🏆 ¡CAMPEÓN DE TRIPLES!' : 'SHARKS GANA EL DUELO';
-    document.getElementById('winSub').textContent =
-      `Marcador: ${contest.p1Score} - ${contest.p2Score}` +
-      `${contest.suddenDeath ? ' (Muerte Súbita)' : ''} • Récord: ${best3pt}${isNewRec ? ' ¡NUEVO!' : ''} • +${earned} monedas`;
+    document.getElementById('winTitle').textContent = won ? '🏆 ¡GANA P1 (#33)!' : '🏆 ¡GANA P2 / SHARKS (#99)!';
+    document.getElementById('winSub').innerHTML =
+      `Marcador: <strong>${contest.p1Score} - ${contest.p2Score}</strong>${contest.suddenDeath ? ' (Muerte Súbita)' : ''}<br>` +
+      `P1: ${contest.p1Made}/${contest.p1Attempts} (${p1Pct}%) • Mejor Racha: ${contest.p1BestStreak}<br>` +
+      `P2: ${contest.p2Made}/${contest.p2Attempts} (${p2Pct}%) • Mejor Racha: ${contest.p2BestStreak}` +
+      `${isNewRec ? '<br><strong>¡NUEVO RÉCORD PERSONAL!</strong>' : ''}`;
     document.getElementById('rematchBtn').textContent = 'REPETIR CONCURSO';
     document.getElementById('winOverlay').classList.remove('hidden');
   }
@@ -980,6 +1054,7 @@
     if (ball.squash > 0) ball.squash = Math.max(0, ball.squash - rawDt * 6);
 
     for (let i = boardFlashes.length - 1; i >= 0; i--) { boardFlashes[i].life -= rawDt * 3.2; if (boardFlashes[i].life <= 0) boardFlashes.splice(i, 1); }
+    for (let i = swishRings.length - 1; i >= 0; i--) { swishRings[i].life -= rawDt * 2.2; if (swishRings[i].life <= 0) swishRings.splice(i, 1); }
     for (let i = feintGhosts.length - 1; i >= 0; i--) { feintGhosts[i].life -= rawDt * 2.4; if (feintGhosts[i].life <= 0) feintGhosts.splice(i, 1); }
 
     if (slowMoTimer > 0) { targetZoom = 1.16; targetCamX = (lastShooter === 'p1' ? rightHoopX() : leftHoopX()) - W * 0.5; targetCamY = hoopY() - H * 0.45; }
@@ -1003,86 +1078,94 @@
       return;
     }
 
-    // --- 3-Point Contest 1v1 Countdown + Rival AI ---
+    // --- 3-Point Contest Update (1P vs CPU & 2P Local) ---
     if (gameType === '3pt') {
       if (!contest.suddenDeath) {
         contest.timeLeft -= rawDt;
         const ceilSec = Math.ceil(contest.timeLeft);
-        if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastTickSec) {
-          lastTickSec = ceilSec;
-          sfx.tick();
-        }
+        if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastTickSec) { lastTickSec = ceilSec; sfx.tick(); }
         if (contest.timeLeft <= 0) {
-          contest.timeLeft = 0;
-          sfx.buzzer();
+          contest.timeLeft = 0; sfx.buzzer();
           if (contest.p1Score === contest.p2Score) {
             contest.suddenDeath = true;
-            contest.waitingReset = 0;
-            contest.p2Result = null;
-            contest.p2Timer = 1.4;
-            setupContestSpot();
-          } else {
-            finish3PtContest();
-            return;
-          }
+            contest.p1Wait = 0; contest.p2Wait = 0; contest.p2Timer = 1.4;
+            setupContestSpotP1(); setupContestSpotP2(true);
+          } else { finish3PtContest(); return; }
         }
       }
 
-      // Rival AI shoots 3-pointers on the left side!
-      if (!cpuBall.active && (!contest.suddenDeath || contest.p2Result === null)) {
+      // Smoothly move CPU rival to its next station with running animation!
+      if (!is2P && contest.p2TargetX !== null) {
+        const dx = contest.p2TargetX - p2.x;
+        if (Math.abs(dx) > 6) {
+          const dir = Math.sign(dx);
+          p2.vx = dir * 190; p2.facing = dir;
+        } else {
+          p2.x = contest.p2TargetX; p2.vx = 0; p2.facing = -1; contest.p2TargetX = null;
+        }
+      }
+
+      // CPU shooting AI (1P 3PT only)
+      if (!is2P && contest.p2Wait <= 0 && !cpuBall.active && contest.p2TargetX === null) {
         contest.p2Timer -= rawDt;
         if (contest.p2Timer <= 0) {
           const hitProb = cpuLevel === 'easy' ? 0.36 : (cpuLevel === 'pro' ? 0.72 : 0.54);
           const willMake = Math.random() < hitProb;
-          const isMoney = contest.suddenDeath ? true : isMoneyIndex(contest.p2Attempts);
+          const isMoney = isMoneyIndex(contest.p2ShotIdx);
+          contest.p2Money = isMoney;
           contest.p2Attempts += 1;
           const lhx = leftHoopX(), hy = hoopY();
           const flightT = 0.88;
           p2.vy = -440; p2.grounded = false; spawnDust(p2.x, FLOOR_Y, 4);
-          cpuBall.active = true; cpuBall.scored = false; cpuBall.isMoney = isMoney;
-          cpuBall.quality = willMake ? 'green' : 'red';
+          cpuBall.owner = null; cpuBall.active = true; cpuBall.scored = false; cpuBall.isMoney = isMoney;
+          cpuBall.quality = willMake ? 'green' : 'red'; cpuBall.trail = [];
           cpuBall.x = p2.x - 24; cpuBall.y = p2.y - 52;
           const offset = willMake ? 0 : (Math.random() < 0.5 ? -56 : 56);
           cpuBall.vx = (lhx + offset - cpuBall.x) / flightT;
           cpuBall.vy = (hy - cpuBall.y - 0.5 * 1100 * flightT * flightT) / flightT;
-          contest.p2Timer = cpuLevel === 'easy' ? 4.4 : (cpuLevel === 'pro' ? 2.6 : 3.4);
+          contest.p2Wait = 1.6; contest.p2Scored = false;
+          contest.p2Timer = cpuLevel === 'easy' ? 3.2 : (cpuLevel === 'pro' ? 1.6 : 2.3);
         }
       }
 
-      // Update Rival's Basketball
-      if (cpuBall.active) {
-        cpuBall.vy += 1100 * dt;
-        cpuBall.x += cpuBall.vx * dt;
-        cpuBall.y += cpuBall.vy * dt;
+      // Update P2/CPU Ball
+      if (cpuBall.owner) {
+        cpuBall.x = p2.x + p2.facing * 26;
+        cpuBall.y = p2.y - 44 + Math.sin(performance.now() * 0.015) * 8;
+        cpuBall.rot += p2.vx * dt * 0.03;
+      } else if (cpuBall.active) {
+        cpuBall.trail.push({ x: cpuBall.x, y: cpuBall.y, rot: cpuBall.rot });
+        if (cpuBall.trail.length > 5) cpuBall.trail.shift();
+        cpuBall.vy += 1100 * dt; cpuBall.x += cpuBall.vx * dt; cpuBall.y += cpuBall.vy * dt;
         cpuBall.rot += (cpuBall.vx * 0.035 - 2.6) * dt;
         const lhx = leftHoopX(), hy = hoopY();
-        if (!cpuBall.scored && cpuBall.quality !== 'red' && Math.abs(cpuBall.x - lhx) < 34 && Math.abs(cpuBall.y - hy) < 30 && cpuBall.vy > 0) {
-          cpuBall.scored = true;
-          const pts = cpuBall.isMoney ? 2 : 1;
-          contest.p2Score += pts;
+        if (!cpuBall.scored && cpuBall.quality !== 'red' && Math.abs(cpuBall.x - lhx) < 36 && Math.abs(cpuBall.y - hy) < 30 && cpuBall.vy > 0) {
+          cpuBall.scored = true; contest.p2Scored = true; contest.p2Made += 1; contest.p2Streak += 1;
+          if (contest.p2Streak > contest.p2BestStreak) contest.p2BestStreak = contest.p2Streak;
+          const hotBonus = contest.p2Streak >= 3 ? 1 : 0;
+          contest.p2Score += (cpuBall.isMoney ? 2 : 1) + hotBonus;
           netSwingL = 1; rimBounceL = 0.85; cheerR = 1;
+          if (cpuBall.quality === 'green') { swishRings.push({ x: lhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); }
+          else sfx.swish();
           spawnConfetti(lhx, hy, cpuBall.isMoney ? ['#facc15', '#38bdf8'] : ['#38bdf8', '#ffffff']);
-          if (contest.suddenDeath) contest.p2Result = 'made';
         }
-        if (cpuBall.y + cpuBall.r > FLOOR_Y) {
-          if (contest.suddenDeath && !cpuBall.scored) contest.p2Result = 'miss';
-          cpuBall.active = false;
-        }
+        if (cpuBall.y + cpuBall.r > FLOOR_Y) { cpuBall.active = false; }
       }
 
-      // Reset Player 1 between shots
-      if (contest.waitingReset > 0) {
-        contest.waitingReset -= rawDt;
-        if (contest.waitingReset <= 0) {
-          if (contest.suddenDeath) {
-            if (contest.p1Score !== contest.p2Score) {
-              finish3PtContest(); return;
-            }
-            contest.p2Result = null; contest.p2Timer = 1.1;
-          }
-          if (!contest.scoredThisShot) contest.p1Streak = 0;
-          contest.shotIndex += 1;
-          setupContestSpot();
+      if (contest.p1Wait > 0) {
+        contest.p1Wait -= rawDt;
+        if (contest.p1Wait <= 0) {
+          if (contest.suddenDeath && contest.p1Score !== contest.p2Score && contest.p2Wait <= 0) { finish3PtContest(); return; }
+          if (!contest.p1Scored) contest.p1Streak = 0;
+          contest.p1ShotIdx += 1; setupContestSpotP1();
+        }
+      }
+      if (contest.p2Wait > 0) {
+        contest.p2Wait -= rawDt;
+        if (contest.p2Wait <= 0) {
+          if (contest.suddenDeath && contest.p1Score !== contest.p2Score && contest.p1Wait <= 0) { finish3PtContest(); return; }
+          if (!contest.p2Scored) contest.p2Streak = 0;
+          contest.p2ShotIdx += 1; setupContestSpotP2(false);
         }
       }
     }
@@ -1178,11 +1261,8 @@
 
     [p1, p2].forEach(p => {
       const wasAir = !p.grounded;
-      if (p.dunking && p.dunkTargetX !== null) {
-        p.x += (p.dunkTargetX - p.x) * Math.min(1, rawDt * 12);
-      } else {
-        p.x += p.vx * dt;
-      }
+      if (p.dunking && p.dunkTargetX !== null) p.x += (p.dunkTargetX - p.x) * Math.min(1, rawDt * 12);
+      else p.x += p.vx * dt;
       p.vy += 1500 * dt; p.y += p.vy * dt;
       if (Math.abs(p.vx) > 20 && p.grounded) {
         p.runPhase += dt * 14;
@@ -1191,7 +1271,7 @@
           particles.push({ x: p.x - p.facing * (10 + Math.random() * 14), y: FLOOR_Y - 4 - Math.random() * 16, vx: -p.facing * (60 + Math.random() * 80), vy: -40 - Math.random() * 80, size: 4 + Math.random() * 3, color: Math.random() < 0.5 ? '#fef08a' : '#38bdf8', life: 0.22 + Math.random() * 0.12 });
         }
       }
-      const isHotP = p.fire > 0 || (p === p1 && ((gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3)) || (p === p2 && streak.p2 >= 3);
+      const isHotP = p.fire > 0 || (p === p1 && ((gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3)) || (p === p2 && ((gameType === '3pt' && contest.p2Streak >= 3) || streak.p2 >= 3));
       if (isHotP && Math.random() < 0.65) {
         particles.push({ x: p.x + (Math.random() - 0.5) * 44, y: p.y - 20 - Math.random() * 65, vx: (Math.random() - 0.5) * 35, vy: -80 - Math.random() * 90, size: 6 + Math.random() * 5, color: Math.random() < 0.45 ? '#fef08a' : (Math.random() < 0.5 ? '#fb923c' : '#ef4444'), life: 0.35 + Math.random() * 0.2 });
       }
@@ -1209,7 +1289,7 @@
       ball.x = o.x + o.facing * (28 - fakeArc * 16);
       ball.y = o.y - 44 - fakeArc * 56 + (o.feintT > 0 ? 0 : Math.sin(performance.now() * 0.015) * 10);
       ball.rot += o.vx * dt * 0.03; ball.trail = [];
-      const isHot = (gameType === '3pt' && (contest.isMoneyBall || contest.p1Streak >= 3)) || (o === p1 && (p1.fire > 0 || streak.p1 >= 3)) || (o === p2 && streak.p2 >= 3);
+      const isHot = (gameType === '3pt' && (contest.p1Money || contest.p1Streak >= 3)) || (o === p1 && (p1.fire > 0 || streak.p1 >= 3)) || (o === p2 && streak.p2 >= 3);
       if (isHot && Math.random() < 0.75) {
         particles.push({ x: ball.x + (Math.random() - 0.5) * 14, y: ball.y + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 40, vy: -70 - Math.random() * 70, size: 6, color: Math.random() < 0.4 ? '#fef08a' : '#fb923c', life: 0.32 });
       }
@@ -1268,19 +1348,22 @@
       const allowScore = ball.shotQuality !== 'red';
       if (allowScore && Math.abs(ball.x - rhx) < 38 && Math.abs(ball.y - hy) < 32 && ball.vy > 0) {
         if (gameType === '3pt') {
-          if (!contest.scoredThisShot) {
-            contest.scoredThisShot = true;
-            contest.p1Streak += 1;
+          if (!contest.p1Scored) {
+            contest.p1Scored = true; contest.p1Streak += 1;
+            if (contest.p1Streak > contest.p1BestStreak) contest.p1BestStreak = contest.p1Streak;
             const hotBonus = contest.p1Streak >= 3 ? 1 : 0;
-            const pts = (contest.isMoneyBall ? 2 : 1) + hotBonus;
+            const pts = (contest.p1Money ? 2 : 1) + hotBonus;
             contest.p1Score += pts; contest.p1Made += 1;
-            cheerL = 1; sfx.swish(); shake = 9; netSwingR = 1; rimBounceR = 0.9;
-            spawnConfetti(rhx, hy, contest.isMoneyBall ? ['#facc15', '#ffffff', '#fb923c'] : ['#22c55e', '#facc15', '#ffffff']);
-            showBanner(
-              contest.isMoneyBall
-                ? `★ MONEY BALL! +${pts}${hotBonus ? ' 🔥' : ''}`
-                : (hotBonus ? '🔥 ON FIRE! +2' : '¡TRIPLE! +1')
-            );
+            cheerL = 1; shake = 9; netSwingR = 1; rimBounceR = 0.9;
+            if (ball.shotQuality === 'green') {
+              swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' });
+              sfx.swishClean();
+              showBanner(contest.p1Money ? `¡LIMPIA! ★ +${pts}` : `¡LIMPIA! +${pts}`);
+            } else {
+              sfx.swish();
+              showBanner(contest.p1Money ? `★ MONEY BALL! +${pts}` : (hotBonus ? '🔥 ON FIRE! +2' : '¡TRIPLE! +1'));
+            }
+            spawnConfetti(rhx, hy, contest.p1Money ? ['#facc15', '#ffffff', '#fb923c'] : ['#22c55e', '#facc15', '#ffffff']);
           }
         } else {
           const pts = (lastShooter === 'p1' ? lastShotValue : 2);
@@ -1391,42 +1474,29 @@
     ctx.restore();
   }
 
-  function drawBallRack(cx, cy) {
-    // Visual queue showing next 5 balls — golden star highlights the double-point Money Ball!
-    const count = 5;
-    const gap = 30;
-    const startX = cx - ((count - 1) * gap) / 2;
+  function drawBallRack(cx, cy, baseIdx) {
+    const count = 4, gap = 28, startX = cx - ((count - 1) * gap) / 2;
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(startX - 20, cy - 16, (count - 1) * gap + 40, 32, 16); ctx.fill(); ctx.stroke();
-
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(startX - 18, cy - 14, (count - 1) * gap + 36, 28, 14); ctx.fill(); ctx.stroke();
     for (let i = 0; i < count; i++) {
-      const idx = contest.shotIndex + i;
-      const isMoney = isMoneyIndex(idx);
-      const bx = startX + i * gap;
-      const r = i === 0 ? 11 : 8;
-      if (i === 0) {
-        ctx.fillStyle = isMoney ? 'rgba(250,204,21,0.35)' : 'rgba(255,255,255,0.22)';
-        ctx.beginPath(); ctx.arc(bx, cy, 14, 0, Math.PI * 2); ctx.fill();
-      }
-      drawBasketball(bx, cy, r, 0, false, i === 0 ? 1 : 0.72, 0, isMoney);
-      if (isMoney) {
-        ctx.fillStyle = '#0f172a'; ctx.font = '900 8px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('★', bx, cy + 0.5);
-      }
+      const isMoney = isMoneyIndex(baseIdx + i);
+      const bx = startX + i * gap, r = i === 0 ? 10 : 7.5;
+      if (i === 0) { ctx.fillStyle = isMoney ? 'rgba(250,204,21,0.35)' : 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(bx, cy, 13, 0, Math.PI * 2); ctx.fill(); }
+      drawBasketball(bx, cy, r, 0, false, i === 0 ? 1 : 0.7, 0, isMoney);
+      if (isMoney) { ctx.fillStyle = '#0f172a'; ctx.font = '900 8px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', bx, cy + 0.5); }
     }
     ctx.restore();
   }
 
-  function drawChargeUI(player, hoopX, chargeVal, isLeftSide) {
+  function drawChargeUI(player, hoopX, chargeVal, isLeftSide, refBall) {
     const hy = hoopY(), params = getShotParams(player, hoopX);
-    const dx = hoopX - ball.x, sweet = Math.abs(chargeVal - 0.5);
+    const dx = hoopX - refBall.x, sweet = Math.abs(chargeVal - 0.5);
     const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
-    const flightT = params.flightT, vx = dx / flightT, vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT;
+    const flightT = params.flightT, vx = dx / flightT, vy = (hy - refBall.y - 0.5 * 1100 * flightT * flightT) / flightT;
     ctx.save();
     ctx.fillStyle = isGreen ? 'rgba(34, 197, 94, 0.92)' : (isYellow ? 'rgba(250, 204, 21, 0.85)' : 'rgba(239, 68, 68, 0.8)');
-    for (let t = 0.06; t < flightT; t += 0.075) { ctx.beginPath(); ctx.arc(ball.x + vx * t, ball.y + vy * t + 0.5 * 1100 * t * t, 4, 0, Math.PI * 2); ctx.fill(); }
+    for (let t = 0.06; t < flightT; t += 0.075) { ctx.beginPath(); ctx.arc(refBall.x + vx * t, refBall.y + vy * t + 0.5 * 1100 * t * t, 4, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
 
     const bw = 16, bh = 96, side = isLeftSide ? 1 : -1;
@@ -1568,11 +1638,17 @@
     ctx.beginPath(); ctx.moveTo(W * 0.5, FLOOR_Y); ctx.lineTo(W * 0.5, H); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(W * 0.5, midY, 82, 32, 0, 0, Math.PI * 2); ctx.stroke();
 
+    // Floor spot indicator circles under P1 & P2 in 3-Point Contest (gold when Money Ball!)
     if (gameType === '3pt' && mode === 'play') {
-      const sx = W * SPOTS_3PT[contest.spotIdx].xFrac;
-      ctx.save(); ctx.fillStyle = contest.isMoneyBall ? 'rgba(250, 204, 21, 0.38)' : 'rgba(56, 189, 248, 0.32)';
-      ctx.strokeStyle = contest.isMoneyBall ? '#facc15' : '#38bdf8'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(sx, FLOOR_Y + 6, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      const s1x = W * SPOTS_3PT_P1[contest.p1SpotIdx].xFrac;
+      ctx.save(); ctx.fillStyle = contest.p1Money ? 'rgba(250, 204, 21, 0.38)' : 'rgba(250, 204, 21, 0.2)';
+      ctx.strokeStyle = contest.p1Money ? '#facc15' : '#ef4444'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(s1x, FLOOR_Y + 6, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+
+      const s2x = W * SPOTS_3PT_P2[contest.p2SpotIdx].xFrac;
+      ctx.save(); ctx.fillStyle = contest.p2Money ? 'rgba(250, 204, 21, 0.38)' : 'rgba(56, 189, 248, 0.24)';
+      ctx.strokeStyle = contest.p2Money ? '#facc15' : '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(s2x, FLOOR_Y + 6, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
     }
 
     const sbW = Math.min(350, W * 0.48), sbH = 118, sbX = W * 0.5 - sbW / 2, sbY = 40;
@@ -1583,8 +1659,8 @@
 
     if (gameType === '3pt') {
       ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px system-ui';
-      ctx.fillText('TÚ (#33)', sbX + sbW * 0.23, sbY + 22);
-      ctx.fillText('SHARKS', sbX + sbW * 0.77, sbY + 22);
+      ctx.fillText('P1 (#33)', sbX + sbW * 0.23, sbY + 22);
+      ctx.fillText(is2P ? 'P2 (#99)' : 'SHARKS', sbX + sbW * 0.77, sbY + 22);
       ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui';
       ctx.fillText(String(contest.p1Score).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
       ctx.fillStyle = '#38bdf8';
@@ -1592,22 +1668,24 @@
 
       const low3 = !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0;
       const blinkRed = low3 && Math.sin(nowSec * 14) > 0;
-      ctx.fillStyle = (contest.suddenDeath || blinkRed) ? '#ef4444' : '#ffffff';
+      ctx.fillStyle = (contest.suddenDeath || isClutchTime() || blinkRed) ? '#ef4444' : '#ffffff';
       ctx.font = '900 22px system-ui';
       ctx.fillText(contest.suddenDeath ? 'SD' : `${Math.max(0, Math.ceil(contest.timeLeft))}s`, W * 0.5, sbY + 42);
-      ctx.fillStyle = contest.isMoneyBall ? '#facc15' : '#cbd5e1'; ctx.font = '900 10px system-ui';
-      ctx.fillText(contest.isMoneyBall ? '★ DOBLE x2' : SPOTS_3PT[contest.spotIdx].diffLabel, W * 0.5, sbY + 60);
+      ctx.fillStyle = isClutchTime() ? '#facc15' : '#cbd5e1'; ctx.font = '900 9px system-ui';
+      ctx.fillText(isClutchTime() ? '🔥 CLUTCH x2' : '3PT CONTEST', W * 0.5, sbY + 59);
       ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px system-ui';
-      ctx.fillText(SPOTS_3PT[contest.spotIdx].name, W * 0.5, sbY + 75);
+      ctx.fillText(is2P ? '2P LOCAL' : 'VS CPU', W * 0.5, sbY + 74);
 
-      // Hot streak bar
       const barW = 72, barH = 7;
       ctx.fillStyle = '#0f172a'; ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 86, barW, barH);
       ctx.fillStyle = contest.p1Streak >= 3 ? '#f97316' : '#facc15';
       ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 86, barW * Math.min(1, contest.p1Streak / 3), barH);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(sbX + sbW * 0.77 - barW / 2, sbY + 86, barW, barH);
+      ctx.fillStyle = contest.p2Streak >= 3 ? '#f97316' : '#38bdf8';
+      ctx.fillRect(sbX + sbW * 0.77 - barW / 2, sbY + 86, barW * Math.min(1, contest.p2Streak / 3), barH);
       ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 8px system-ui';
-      ctx.fillText(contest.p1Streak >= 3 ? '🔥 RACHA +1' : 'RACHA (x3)', sbX + sbW * 0.23, sbY + 106);
-      ctx.fillText(`RÉCORD ${best3pt}`, sbX + sbW * 0.77, sbY + 106);
+      ctx.fillText(contest.p1Streak >= 3 ? '🔥 RACHA +1' : 'RACHA P1', sbX + sbW * 0.23, sbY + 106);
+      ctx.fillText(contest.p2Streak >= 3 ? '🔥 RACHA +1' : 'RACHA P2', sbX + sbW * 0.77, sbY + 106);
     } else {
       ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px system-ui'; ctx.fillText('ROMAREDA', sbX + sbW * 0.23, sbY + 22); ctx.fillText('SHARKS', sbX + sbW * 0.77, sbY + 22);
       ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui'; ctx.fillText(String(score.p1).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
@@ -1630,17 +1708,23 @@
     const bnW = sbW * 0.86, bnH = 30, bnX = W * 0.5 - bnW / 2, bnY = sbY + sbH + 6;
     ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(bnX, bnY, bnW, bnH, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 15px system-ui'; ctx.fillText(gameType === '3pt' ? '3-POINT CONTEST 1v1!' : 'WORLD QUEST!', W * 0.5, bnY + 20);
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 15px system-ui'; ctx.fillText(gameType === '3pt' ? (is2P ? '3PT 2P DUEL!' : '3PT CONTEST 1v1!') : 'WORLD QUEST!', W * 0.5, bnY + 20);
     drawPennants(bnX + 6, bnX + bnW - 6, bnY + bnH + 3);
 
-    // Visual ball rack during 3-Point Contest so you always see when the Money Ball (★ x2) is coming!
+    // Visual ball racks in 3PT Contest (one per side!)
     if (gameType === '3pt' && mode === 'play') {
-      drawBallRack(W * 0.5, bnY + bnH + 30);
+      drawBallRack(sbX + sbW * 0.20, bnY + bnH + 26, contest.p2ShotIdx);
+      drawBallRack(sbX + sbW * 0.80, bnY + bnH + 26, contest.p1ShotIdx);
     }
 
     drawHoopBack(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopBack(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
 
+    swishRings.forEach(r => {
+      ctx.save(); ctx.globalAlpha = Math.max(0, r.life);
+      ctx.strokeStyle = r.color; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(r.x, r.y + 12, 16 + (1 - r.life) * 34, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    });
     boardFlashes.forEach(f => { ctx.save(); ctx.globalAlpha = Math.max(0, f.life); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(f.x, f.y, 10 + (1 - f.life) * 20, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
     dusts.forEach(d => { ctx.globalAlpha = Math.max(0, d.life * 1.4); ctx.fillStyle = 'rgba(241, 245, 249, 0.85)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1;
 
@@ -1665,8 +1749,11 @@
       ctx.fillStyle = color; ctx.font = '900 9px system-ui'; ctx.fillText(label, 0, 32.5); ctx.restore();
     });
 
-    if (chargingP1 && ball.owner === p1) drawChargeUI(p1, rightHoopX(), chargeValP1, false);
-    if (chargingP2 && ball.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true);
+    if (chargingP1 && ball.owner === p1) drawChargeUI(p1, rightHoopX(), chargeValP1, false, ball);
+    if (chargingP2) {
+      if (gameType === '3pt' && cpuBall.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, cpuBall);
+      else if (gameType === 'match' && ball.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, ball);
+    }
 
     drawPlayer(p1, p1Sprites, '#ef4444', '33');
     drawPlayer(p2, p2Sprites, '#06b6d4', '99');
@@ -1682,15 +1769,20 @@
       else if (is2P && ball.owner === p2 && Math.abs(p2.x - leftHoopX()) < 235) drawDunkBadge(p2.x, p2.y - p2.h - 46);
     }
 
-    // Rival's basketball in 3PT Contest 1v1
-    if (gameType === '3pt' && cpuBall.active) {
-      drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, false, 0.92, 0, cpuBall.isMoney);
+    // Draw Rival/P2 Ball in 3PT Contest
+    if (gameType === '3pt') {
+      if (cpuBall.owner) {
+        drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 3, 1, 0, contest.p2Money);
+      } else if (cpuBall.active) {
+        cpuBall.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, cpuBall.r * (0.72 + idx * 0.05), tr.rot, false, (idx + 1) / (cpuBall.trail.length + 2) * 0.3, 0, cpuBall.isMoney); });
+        drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 3, 1, 0, cpuBall.isMoney);
+      }
     }
 
     const ballHeight = Math.max(0, FLOOR_Y - ball.y), bsScale = Math.max(0.32, 1 - ballHeight / 340);
     ctx.fillStyle = `rgba(0,0,0,${0.32 * bsScale})`; ctx.beginPath(); ctx.ellipse(ball.x, FLOOR_Y + 4, ball.r * 1.2 * bsScale, 4.5 * bsScale, 0, 0, Math.PI * 2); ctx.fill();
 
-    const isMoney = (gameType === '3pt' && contest.isMoneyBall);
+    const isMoney = (gameType === '3pt' && contest.p1Money);
     const isHotBall = (p1.fire > 0 || (gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3 || streak.p2 >= 3);
     if (!ball.owner && ball.trail.length > 0) {
       ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.3, 0, isMoney); });
@@ -1739,7 +1831,7 @@
       ctx.restore();
     }
 
-    const isHot = p.fire > 0 || (p === p1 && ((gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3)) || (p === p2 && streak.p2 >= 3);
+    const isHot = p.fire > 0 || (p === p1 && ((gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3)) || (p === p2 && ((gameType === '3pt' && contest.p2Streak >= 3) || streak.p2 >= 3));
     if (isHot) {
       ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(now * 0.02) * 0.1;
       const fGrad = ctx.createRadialGradient(p.x, p.y - p.h * 0.5, 10, p.x, p.y - p.h * 0.5, 62);
@@ -1753,11 +1845,8 @@
     const runTilt = isRunning ? Math.sign(p.vx) * 0.06 : 0;
 
     let active = spriteSet.idle;
-    if (!p.grounded && spriteSet.jump.loaded) {
-      active = spriteSet.jump;
-    } else if (isRunning && spriteSet.run.loaded) {
-      active = (Math.floor(p.runPhase / 2.2) % 2 === 0) ? spriteSet.run : spriteSet.idle;
-    }
+    if (!p.grounded && spriteSet.jump.loaded) active = spriteSet.jump;
+    else if (isRunning && spriteSet.run.loaded) active = (Math.floor(p.runPhase / 2.2) % 2 === 0) ? spriteSet.run : spriteSet.idle;
 
     let sx = 1, sy = 1 + breath;
     if (p.feintT > 0) {
