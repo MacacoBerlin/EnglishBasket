@@ -12,7 +12,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     #gameCanvas, .tbtn { touch-action: none; }
-    button, .pill, .qopt, .btn-main, .audio-btn, .diff-btn, .scr-tile, .wb-item, .pause-btn, .fs-top-btn {
+    button, .pill, .qopt, .btn-main, .audio-btn, .diff-btn, .scr-tile, .wb-item, .pause-btn, .fs-top-btn, .scr-clear {
       touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-appearance: none;
     }
     html, body {
@@ -62,18 +62,19 @@
     }
     .touch-controls.gamepad-hidden { opacity: 0 !important; pointer-events: none !important; }
     .touch-controls.gamepad-hidden * { pointer-events: none !important; }
-    .touch-pad { display: flex; gap: 8px; pointer-events: auto; align-items: center; }
+    .touch-pad { display: flex; gap: 7px; pointer-events: auto; align-items: center; }
     .tbtn {
-      width: 56px; height: 56px; border-radius: 14px;
+      width: 54px; height: 54px; border-radius: 14px;
       border: 2px solid rgba(255,255,255,0.62); background: rgba(255,255,255,0.16);
-      color: rgba(255,255,255,0.95); font-size: 22px; font-weight: 900;
+      color: rgba(255,255,255,0.95); font-size: 20px; font-weight: 900;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); text-shadow: 0 1px 3px rgba(0,0,0,0.6);
     }
     .tbtn.bigshoot { width: 84px; height: 68px; font-size: 20px; border-width: 3px; }
     .tbtn small { font-size: 8px; font-weight: 900; letter-spacing: 0.3px; margin-top: 1px; opacity: 0.92; }
-    .tbtn.steal { border-color: rgba(251, 146, 60, 0.8); background: rgba(234, 88, 12, 0.28); font-size: 17px; }
-    .tbtn.feint { border-color: rgba(192, 132, 252, 0.8); background: rgba(168, 85, 247, 0.26); font-size: 17px; }
+    .tbtn.steal { border-color: rgba(251, 146, 60, 0.8); background: rgba(234, 88, 12, 0.28); font-size: 16px; }
+    .tbtn.feint { border-color: rgba(192, 132, 252, 0.8); background: rgba(168, 85, 247, 0.26); font-size: 16px; }
+    .tbtn.pwr { border-color: rgba(250, 204, 21, 0.95); background: rgba(234, 179, 8, 0.32); font-size: 17px; }
     .tbtn.p2btn { border-color: rgba(56, 189, 248, 0.85); background: rgba(14, 165, 233, 0.28); }
     .tbtn.p1btn { border-color: rgba(250, 204, 21, 0.9); background: rgba(239, 68, 68, 0.32); }
     .tbtn.cooldown { opacity: 0.32; filter: grayscale(0.8); }
@@ -91,7 +92,7 @@
       box-shadow: 0 8px 0 #0f172a; position: relative; z-index: 101; max-height: 92dvh; overflow-y: auto;
     }
     .title { font-size: 26px; font-weight: 900; color: #0f172a; margin-bottom: 4px; letter-spacing: -0.5px; }
-    .subtitle { font-size: 12px; color: #475569; margin-bottom: 12px; font-weight: 700; line-height: 1.45; }
+    .subtitle { font-size: 12px; color: #475569; margin-bottom: 12px; font-weight: 700; line-height: 1.5; }
     .record-badge {
       display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px;
       background: #fef9c3; color: #854d0e; border: 2px solid #eab308; font-size: 11px; font-weight: 900;
@@ -138,13 +139,25 @@
     .quiz-mode-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; margin-left: 6px; font-size: 10px; font-weight: 900; background: #e0e7ff; color: #3730a3; border: 1.5px solid #0f172a; }
     .audio-btn { margin-bottom: 6px; padding: 5px 12px; border-radius: 999px; border: 2px solid #0f172a; background: #e0f2fe; color: #0369a1; font-size: 12px; font-weight: 800; }
     .scr-answer { min-height: 36px; margin: 8px 0 10px; padding: 6px; border-radius: 10px; border: 2px dashed #64748b; background: #f8fafc; font-size: 18px; font-weight: 900; letter-spacing: 3px; color: #0f172a; }
-    .scr-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .scr-bank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
     .scr-tile { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; border: 2px solid #0f172a; background: #fef08a; color: #0f172a; font-size: 15px; font-weight: 900; box-shadow: 0 2px 0 #0f172a; }
     .scr-tile.used { opacity: 0.35; pointer-events: none; }
+    .scr-clear {
+      padding: 6px 14px; border-radius: 999px; border: 2px solid #0f172a;
+      background: #e2e8f0; color: #0f172a; font-size: 11px; font-weight: 900; box-shadow: 0 2px 0 #0f172a;
+    }
+    .scr-clear:active { background: #cbd5e1; transform: translateY(1px); }
     .wb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: left; margin: 10px 0 12px; }
     .wb-item { padding: 7px 10px; border-radius: 10px; border: 2px solid #0f172a; background: #f8fafc; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #0f172a; }
     .wb-item.mastered { background: #dcfce7; border-color: #16a34a; }
     .wb-stars { font-size: 11px; }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; text-align: center;
+    }
+    .stat-box {
+      background: #f8fafc; border: 2.5px solid #0f172a; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 800; color: #0f172a;
+    }
+    .stat-box strong { display: block; font-size: 14px; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -169,6 +182,7 @@
       <div class="tbtn" id="btnRight">→</div>
     </div>
     <div class="touch-pad">
+      <div class="tbtn pwr" id="btnPwr">⚡<small>COMODÍN</small></div>
       <div class="tbtn feint" id="btnFeint">↻<small>FEINT</small></div>
       <div class="tbtn steal" id="btnSteal">✋<small>STEAL</small></div>
       <div class="tbtn" id="btnJump">↑<small id="btnJumpLbl">DUNK</small></div>
@@ -180,6 +194,7 @@
     <div class="touch-pad">
       <div class="tbtn" id="p1Left2">←</div>
       <div class="tbtn" id="p1Right2">→</div>
+      <div class="tbtn pwr" id="p1Pwr2">⚡<small>P1</small></div>
       <div class="tbtn feint" id="p1Feint2">↻<small>P1</small></div>
       <div class="tbtn steal" id="p1Steal2">✋<small>P1</small></div>
       <div class="tbtn" id="p1Jump2">↑<small>P1</small></div>
@@ -210,10 +225,9 @@
       <div class="pause-grid">
         <button class="pill" id="sfxBtn" type="button">🔊 SFX ON</button>
         <button class="pill" id="beatBtn" type="button">♪ BEAT OFF</button>
-        <button class="pill yellow" id="quizBtn" type="button">⚡ QUIZ (Q)</button>
         <button class="pill yellow" id="fsBtnPause" type="button">⛶ FULLSCREEN</button>
         <button class="pill green" id="pauseWbBtn" type="button">📖 WORD BOOK</button>
-        <button class="pill red" id="menuBtn" type="button">🏠 MENÚ</button>
+        <button class="pill red" id="menuBtn" type="button" style="grid-column: span 2;">🏠 MENÚ PRINCIPAL</button>
       </div>
       <button class="btn-main btn-play" id="resumeBtn" type="button" style="width:100%;">▶ CONTINUAR</button>
     </div>
@@ -233,8 +247,8 @@
       </div>
 
       <div class="btn-row">
-        <button class="btn-main btn-play" id="start1pBtn" type="button">1P TORNEO</button>
-        <button class="btn-main btn-2p" id="start2pBtn" type="button">2P LOCAL</button>
+        <button class="btn-main btn-play" id="start1pBtn" type="button">1P TORNEO (30 PTS)</button>
+        <button class="btn-main btn-2p" id="start2pBtn" type="button">2P LOCAL (30 PTS)</button>
       </div>
       <div class="btn-row">
         <button class="btn-main btn-3pt" id="start3ptBtn" type="button">🎯 3PT 1P (vs CPU)</button>
@@ -242,9 +256,9 @@
       </div>
       <button class="btn-main btn-wb" id="openWbBtn" type="button">📖 WORD BOOK (Units 5 &amp; 6)</button>
       <p style="font-size:11px; color:#64748b; margin-top:10px; line-height:1.45;">
-        <strong>P1:</strong> A/D • F Feint • E Steal • W/Space Shoot/Dunk<br />
-        <strong>P2:</strong> J/L • O Feint • K Steal • I Shoot/Dunk • <strong>Quiz:</strong> Q<br />
-        <strong>Mando Luna:</strong> Stick/Cruceta • <strong>A</strong> Tiro/Mate • <strong>B</strong> Robo • <strong>X</strong> Amago
+        <strong>P1:</strong> A/D • W/Space Tiro • F Amago • E Robo • <strong>Q</strong> Comodín<br />
+        <strong>P2:</strong> J/L • I Tiro • O Amago • K Robo<br />
+        <strong>Mando Luna:</strong> Stick • <strong>A</strong> Tiro • <strong>B</strong> Robo • <strong>X</strong> Amago • <strong>Y</strong> Comodín
       </p>
     </div>
   </div>
@@ -261,7 +275,7 @@
   <div class="overlay hidden" id="quizOverlay">
     <div class="card">
       <div>
-        <span class="quiz-badge" id="quizBadge">POWER-UP</span>
+        <span class="quiz-badge" id="quizBadge">COMODÍN</span>
         <span class="quiz-mode-tag" id="quizModeTag">QUIZ</span>
       </div>
       <div class="quiz-benefit" id="quizBenefit">¡Acierta para conseguir el premio!</div><br />
@@ -275,6 +289,7 @@
     <div class="card">
       <div class="title" id="winTitle">VICTORY!</div>
       <div class="subtitle" id="winSub">Final Score</div>
+      <div class="stats-grid" id="winStats"></div>
       <div class="btn-row">
         <button class="btn-main btn-play" id="rematchBtn" type="button">PLAY AGAIN</button>
         <button class="btn-main btn-2p" id="winMenuBtn" type="button">MENÚ</button>
@@ -296,7 +311,7 @@
   }
   updateRecordUI();
 
-  // --- Gamepad (Amazon Luna / Standard Controller) State ---
+  // --- Gamepad (Amazon Luna / Standard Controller) ---
   const padIndicator = document.getElementById('padIndicator');
   let touchHiddenByPad = false;
   function setTouchVisibility(hide) {
@@ -307,20 +322,16 @@
       if (el) el.classList.toggle('gamepad-hidden', hide);
     });
   }
-  // If user touches screen again, bring back touch controls automatically
   window.addEventListener('touchstart', () => setTouchVisibility(false), { passive: true });
 
   const padState = [
-    { left: false, right: false, a: false, b: false, x: false, start: false },
-    { left: false, right: false, a: false, b: false, x: false, start: false }
+    { left: false, right: false, a: false, b: false, x: false, y: false, start: false },
+    { left: false, right: false, a: false, b: false, x: false, y: false, start: false }
   ];
-  const padMove = [
-    { left: false, right: false },
-    { left: false, right: false }
-  ];
+  const padMove = [ { left: false, right: false }, { left: false, right: false } ];
 
-  window.addEventListener('gamepadconnected', () => updatePadIndicator());
-  window.addEventListener('gamepaddisconnected', () => updatePadIndicator());
+  window.addEventListener('gamepadconnected', updatePadIndicator);
+  window.addEventListener('gamepaddisconnected', updatePadIndicator);
   function updatePadIndicator() {
     if (!navigator.getGamepads) return;
     const count = [...navigator.getGamepads()].filter(Boolean).length;
@@ -336,25 +347,18 @@
     for (let i = 0; i < 2; i++) {
       const gp = gps[i];
       if (!gp) { padMove[i].left = false; padMove[i].right = false; continue; }
-
       const ax = gp.axes && gp.axes.length ? gp.axes[0] : 0;
-      const dLeft = !!(gp.buttons[14] && gp.buttons[14].pressed);
-      const dRight = !!(gp.buttons[15] && gp.buttons[15].pressed);
-      const left = dLeft || ax < -0.35;
-      const right = dRight || ax > 0.35;
-
+      const left = !!(gp.buttons[14] && gp.buttons[14].pressed) || ax < -0.35;
+      const right = !!(gp.buttons[15] && gp.buttons[15].pressed) || ax > 0.35;
       const btnA = !!(gp.buttons[0] && gp.buttons[0].pressed);
       const btnB = !!(gp.buttons[1] && gp.buttons[1].pressed);
       const btnX = !!(gp.buttons[2] && gp.buttons[2].pressed);
+      const btnY = !!(gp.buttons[3] && gp.buttons[3].pressed);
       const btnStart = !!(gp.buttons[9] && gp.buttons[9].pressed);
-
       const prev = padState[i];
-      if (left || right || btnA || btnB || btnX || btnStart) setTouchVisibility(true);
+      if (left || right || btnA || btnB || btnX || btnY || btnStart) setTouchVisibility(true);
+      padMove[i].left = left; padMove[i].right = right;
 
-      padMove[i].left = left;
-      padMove[i].right = right;
-
-      // Edge-triggered button actions
       if (btnStart && !prev.start) {
         if (mode === 'play') openPause();
         else if (mode === 'pause') closePause();
@@ -365,6 +369,7 @@
           if (!btnA && prev.a) releaseChargeShotP1();
           if (btnB && !prev.b) triggerSteal(p1, p2);
           if (btnX && !prev.x) triggerFeint(p1, p2);
+          if (btnY && !prev.y) usePowerup('p1');
         } else if (i === 1 && is2P) {
           if (btnA && !prev.a) startChargeOrJumpP2();
           if (!btnA && prev.a) releaseChargeShotP2();
@@ -372,9 +377,7 @@
           if (btnX && !prev.x) triggerFeint(p2, p1);
         }
       }
-
-      prev.left = left; prev.right = right;
-      prev.a = btnA; prev.b = btnB; prev.x = btnX; prev.start = btnStart;
+      prev.left = left; prev.right = right; prev.a = btnA; prev.b = btnB; prev.x = btnX; prev.y = btnY; prev.start = btnStart;
     }
   }
 
@@ -424,9 +427,7 @@
     return s;
   }
   const assetWarn = document.getElementById('assetWarn');
-  function updateAssetWarn() {
-    assetWarn.style.display = (p1Sprites.idle.loaded && p2Sprites.idle.loaded) ? 'none' : 'block';
-  }
+  function updateAssetWarn() { assetWarn.style.display = (p1Sprites.idle.loaded && p2Sprites.idle.loaded) ? 'none' : 'block'; }
   const p1Sprites = {
     idle: loadSprite('assets/player.png', updateAssetWarn, 1),
     run:  loadSprite('assets/player_run.png', null, 1),
@@ -437,10 +438,7 @@
     run:  loadSprite('assets/rival_run.png', null, -1),
     jump: loadSprite('assets/rival_jump.png', null, -1)
   };
-  const coachSprites = {
-    p1: loadSprite('assets/coach_p1.png'),
-    p2: loadSprite('assets/coach_p2.png')
-  };
+  const coachSprites = { p1: loadSprite('assets/coach_p1.png'), p2: loadSprite('assets/coach_p2.png') };
 
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
   function initAudio() {
@@ -495,21 +493,17 @@
     block: () => { tone(160, 0.12, 'sawtooth', 0.18, 70); playNoise(0.08, 1100, 1.5, 0.12); },
     buzzer: () => { tone(140, 0.55, 'sawtooth', 0.16); tone(195, 0.55, 'square', 0.09); },
     tick: () => { tone(880, 0.05, 'square', 0.06); },
-    orb: () => { tone(660, 0.1, 'sine', 0.11); setTimeout(() => tone(880, 0.14, 'sine', 0.11), 80); },
+    powerup: () => { tone(520, 0.12, 'triangle', 0.14, 980); playNoise(0.14, 1800, 1.2, 0.12); },
     miss: () => { tone(210, 0.14, 'sawtooth', 0.1, 130); }
   };
 
-  onTap(document.getElementById('sfxBtn'), () => {
-    sfxOn = !sfxOn; document.getElementById('sfxBtn').textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF';
-  });
+  onTap(document.getElementById('sfxBtn'), () => { sfxOn = !sfxOn; document.getElementById('sfxBtn').textContent = sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF'; });
   onTap(document.getElementById('beatBtn'), () => {
     beatOn = !beatOn;
     const b = document.getElementById('beatBtn');
     b.textContent = beatOn ? '♪ BEAT ON' : '♪ BEAT OFF'; b.classList.toggle('green', beatOn);
-    if (beatOn) {
-      initAudio(); let step = 0;
-      beatTimer = setInterval(() => { if (!beatOn) return; tone(step % 4 === 0 ? 75 : 150, 0.07, 'triangle', 0.06); step++; }, 280);
-    } else clearInterval(beatTimer);
+    if (beatOn) { initAudio(); let step = 0; beatTimer = setInterval(() => { if (!beatOn) return; tone(step % 4 === 0 ? 75 : 150, 0.07, 'triangle', 0.06); step++; }, 280); }
+    else clearInterval(beatTimer);
   });
 
   const VOCAB = [
@@ -584,13 +578,25 @@
   onTap(diffBtns.normal, () => setDiff('normal'));
   onTap(diffBtns.pro, () => setDiff('pro'));
 
+  // --- Game State (Match to 30 pts, Halftime at 15 pts!) ---
+  const MATCH_TARGET = 30;
+  const HALFTIME_TARGET = 15;
   let mode = 'menu', gameType = 'match', is2P = false;
   let score = { p1: 0, p2: 0 }, streak = { p1: 0, p2: 0 };
-  let matchTime = 120, shotClock = 12, lastOwner = null, overtime = false, coins = 0;
+  let matchStats = { p1Made: 0, p1Att: 0, p1Best: 0, p2Made: 0, p2Att: 0, p2Best: 0 };
+  let matchHalf = 1, halftimeDone = false, preMatchQuizLeft = 0, preMatchQuizEarned = 0;
+  let p1Powerups = []; // queue of 'freeze' | 'speed' | 'fire'
+  let winnerSide = null; // 'p1' | 'p2' for end-of-game celebration / loser pose
+  let shotClock = 14, lastOwner = null, coins = 0;
   let shake = 0, slowMoTimer = 0, banner = '', bannerTimer = 0;
   let netSwingL = 0, netSwingR = 0, rimBounceL = 0, rimBounceR = 0, cheerL = 0, cheerR = 0;
-  let currentVocab = null, lastShotValue = 2, lastShooter = null, bonusCtx = null, pendingBonus = null, nextPossession = null;
+  let currentVocab = null, lastShotValue = 2, lastShooter = null, pendingReset = null, nextPossession = null;
   let lastTickSec = -1;
+
+  // Visual effects
+  const floatTexts = [];      // Big floating "+2", "+3", "SWISH!"
+  const projectiles = [];     // Visible power-up projectiles (freeze ray, etc.)
+  const boardFlashes = [], swishRings = [], feintGhosts = [];
 
   const SPOTS_3PT_P1 = [
     { name: 'ESQUINA', xFrac: 0.68, diffLabel: 'FÁCIL', greenHalf: 0.20, yellowHalf: 0.34, speed: 1.00, flightT: 0.78 },
@@ -618,7 +624,6 @@
   let chargingP1 = false, chargeValP1 = 0, chargeDirP1 = 1;
   let chargingP2 = false, chargeValP2 = 0, chargeDirP2 = 1;
 
-  const boardFlashes = [], swishRings = [], feintGhosts = [];
   const clouds = [{ x: 0.14, y: 70, s: 1.0, spd: 0.0045 }, { x: 0.48, y: 52, s: 0.78, spd: 0.003 }, { x: 0.78, y: 82, s: 1.15, spd: 0.0052 }];
   const birds = [{ x: 0.2, y: 120, spd: 0.028 }, { x: 0.65, y: 105, spd: 0.022 }];
 
@@ -628,13 +633,36 @@
   function threePtLeftX() { return W * 0.34; }
   function threePtRightX() { return W * 0.66; }
 
-  function isClutchTime() {
-    return gameType === '3pt' && (contest.suddenDeath || (contest.timeLeft <= 10 && contest.timeLeft > 0));
+  function spawnFloatText(x, y, text, color = '#facc15', size = 44) {
+    floatTexts.push({ x, y, text, color, size, life: 1.25, vy: -68 });
   }
-  function isMoneyIndex(idx) {
-    if (isClutchTime()) return true;
-    return ((idx + 1) % 3 === 0);
+
+  function usePowerup(whoKey) {
+    if (gameType !== 'match' || mode !== 'play' || pendingReset) return;
+    if (whoKey !== 'p1' || p1Powerups.length === 0) return;
+    const type = p1Powerups.shift();
+    sfx.powerup();
+    if (type === 'freeze') {
+      projectiles.push({
+        type: 'freeze', x: p1.x, y: p1.y - 54,
+        target: p2, speed: 780, color: '#38bdf8'
+      });
+      showBanner('❄️ ¡RAYO HELADO!');
+    } else if (type === 'speed') {
+      p1.speed = 6.5;
+      spawnConfetti(p1.x, p1.y - 40, ['#facc15', '#38bdf8', '#ffffff']);
+      spawnFloatText(p1.x, p1.y - 90, '⚡ TURBO!', '#facc15', 28);
+      showBanner('⚡ TURBO ACTIVADO');
+    } else {
+      p1.fire = 6.5;
+      spawnConfetti(p1.x, p1.y - 55, ['#fb923c', '#ef4444', '#fef08a']);
+      spawnFloatText(p1.x, p1.y - 90, '🔥 FUEGO x3!', '#fb923c', 28);
+      showBanner('🔥 ¡TIRO DE FUEGO!');
+    }
   }
+
+  function isClutchTime() { return gameType === '3pt' && (contest.suddenDeath || (contest.timeLeft <= 10 && contest.timeLeft > 0)); }
+  function isMoneyIndex(idx) { return isClutchTime() ? true : ((idx + 1) % 3 === 0); }
 
   function getShotParams(player, targetHoopX) {
     if (gameType === '3pt') {
@@ -651,30 +679,27 @@
   const p2 = { x: 700, y: FLOOR_Y, vx: 0, vy: 0, w: 74, h: 112, facing: -1, grounded: true, freeze: 0, stun: 0, fire: 0, speed: 0, spin: 0, spinDur: 0, pickupCd: 0, stealCd: 0, feintT: 0, feintCd: 0, shootCd: 0, dunking: false, dunkTargetX: null, runPhase: 0, landSquash: 0, celebrate: 0 };
   const ball = { x: 480, y: 200, vx: 0, vy: 0, r: 12, owner: null, rot: 0, rimHitCd: 0, boardHitCd: 0, squash: 0, trail: [], shotQuality: 'green' };
   const cpuBall = { x: 200, y: 200, vx: 0, vy: 0, r: 12, rot: 0, owner: null, active: false, scored: false, quality: 'green', isMoney: false, trail: [] };
-  const orbs = [], particles = [], dusts = [];
-  let orbTimer = 0;
+  const particles = [], dusts = [];
   const keys = {};
 
   function spawnDust(x, y, count = 4) {
-    for (let i = 0; i < count; i++) {
-      dusts.push({ x: x + (Math.random() - 0.5) * 26, y: y - 2, vx: (Math.random() - 0.5) * 75, vy: -18 - Math.random() * 42, r: 4 + Math.random() * 5, life: 0.4 + Math.random() * 0.2 });
-    }
+    for (let i = 0; i < count; i++) dusts.push({ x: x + (Math.random() - 0.5) * 26, y: y - 2, vx: (Math.random() - 0.5) * 75, vy: -18 - Math.random() * 42, r: 4 + Math.random() * 5, life: 0.4 + Math.random() * 0.2 });
   }
 
   function triggerSteal(who, other) {
-    if (gameType === '3pt' || mode !== 'play' || pendingBonus || who.freeze > 0 || who.stun > 0 || who.stealCd > 0) return;
+    if (gameType === '3pt' || mode !== 'play' || pendingReset || who.freeze > 0 || who.stun > 0 || who.stealCd > 0) return;
     who.stealCd = 0.85;
     const dir = other.x >= who.x ? 1 : -1;
     who.facing = dir; who.x += dir * 28; spawnDust(who.x, FLOOR_Y, 5);
     if (ball.owner === other && Math.hypot(who.x - other.x, who.y - other.y) < 125) {
-      ball.owner = who; shotClock = 12; lastOwner = who; other.pickupCd = 0.9;
+      ball.owner = who; shotClock = 14; lastOwner = who; other.pickupCd = 0.9;
       sfx.steal(); shake = 5; showBanner('NICE STEAL! ✋');
       spawnConfetti((who.x + other.x) / 2, who.y - 55, ['#facc15', '#38bdf8', '#ffffff']);
     } else sfx.jump();
   }
 
   function triggerFeint(who, defender) {
-    if (gameType === '3pt' || mode !== 'play' || pendingBonus || who.freeze > 0 || who.stun > 0 || who.feintCd > 0) return;
+    if (gameType === '3pt' || mode !== 'play' || pendingReset || who.freeze > 0 || who.stun > 0 || who.feintCd > 0) return;
     who.feintT = 0.65; who.feintCd = 1.05;
     const sp = who === p1 ? p1Sprites.idle : p2Sprites.idle;
     feintGhosts.push({ x: who.x, y: who.y, w: who.w, h: who.h, facing: who.facing, img: sp.img, loaded: sp.loaded, life: 0.42 });
@@ -697,19 +722,19 @@
     who.dunkTargetX = targetHoopX + (shooterKey === 'p1' ? -52 : 52);
     who.grounded = false; who.pickupCd = 0.95;
     lastShooter = shooterKey; lastShotValue = pts;
+    if (shooterKey === 'p1') matchStats.p1Att += 1; else matchStats.p2Att += 1;
     ball.owner = null; ball.shotQuality = 'green';
     ball.x = targetHoopX; ball.y = hoopY() - 32; ball.vx = 0;
     ball.vy = dunkType === 'power' ? 240 : 185; ball.rimHitCd = 0.55; ball.trail = [];
-
-    if (dunkType === 'fire') { who.vy = -560; who.spin = 1; who.spinDur = 0.32; slowMoTimer = 0.34; shake = 15; if (shooterKey === 'p1') rimBounceR = 1.2; else rimBounceL = 1.2; spawnConfetti(targetHoopX, hoopY(), ['#fef08a', '#fb923c', '#ef4444']); showBanner('🔥 FIRE DUNK! +3'); }
-    else if (dunkType === 'windmill') { who.vy = -550; who.spin = 1; who.spinDur = 0.32; slowMoTimer = 0.28; shake = 12; if (shooterKey === 'p1') rimBounceR = 1.0; else rimBounceL = 1.0; spawnConfetti(targetHoopX, hoopY(), ['#38bdf8', '#facc15', '#ffffff']); showBanner('360° WINDMILL! +2'); }
-    else if (dunkType === 'power') { who.vy = -600; who.spin = 0; who.spinDur = 0; slowMoTimer = 0.36; shake = 16; if (shooterKey === 'p1') rimBounceR = 1.35; else rimBounceL = 1.35; spawnConfetti(targetHoopX, hoopY(), ['#facc15', '#ef4444', '#ffffff']); showBanner('POWER DUNK! 💥 +2'); }
-    else { who.vy = -530; who.spin = 0; who.spinDur = 0; slowMoTimer = 0.22; shake = 10; if (shooterKey === 'p1') rimBounceR = 0.85; else rimBounceL = 0.85; spawnConfetti(targetHoopX, hoopY(), ['#facc15', '#ef4444', '#ffffff']); showBanner('SLAM DUNK! +2'); }
+    if (dunkType === 'fire') { who.vy = -560; who.spin = 1; who.spinDur = 0.32; slowMoTimer = 0.34; shake = 15; if (shooterKey === 'p1') rimBounceR = 1.2; else rimBounceL = 1.2; spawnConfetti(targetHoopX, hoopY(), ['#fef08a', '#fb923c', '#ef4444']); showBanner('🔥 FIRE DUNK!'); }
+    else if (dunkType === 'windmill') { who.vy = -550; who.spin = 1; who.spinDur = 0.32; slowMoTimer = 0.28; shake = 12; if (shooterKey === 'p1') rimBounceR = 1.0; else rimBounceL = 1.0; spawnConfetti(targetHoopX, hoopY(), ['#38bdf8', '#facc15', '#ffffff']); showBanner('360° WINDMILL!'); }
+    else if (dunkType === 'power') { who.vy = -600; who.spin = 0; who.spinDur = 0; slowMoTimer = 0.36; shake = 16; if (shooterKey === 'p1') rimBounceR = 1.35; else rimBounceL = 1.35; spawnConfetti(targetHoopX, hoopY(), ['#facc15', '#ef4444', '#ffffff']); showBanner('POWER DUNK! 💥'); }
+    else { who.vy = -530; who.spin = 0; who.spinDur = 0; slowMoTimer = 0.22; shake = 10; if (shooterKey === 'p1') rimBounceR = 0.85; else rimBounceL = 0.85; spawnConfetti(targetHoopX, hoopY(), ['#facc15', '#ef4444', '#ffffff']); showBanner('SLAM DUNK!'); }
     sfx.dunk(); spawnDust(who.x, FLOOR_Y, 8);
   }
 
   function startChargeOrJumpP1() {
-    if (mode !== 'play' || pendingBonus || p1.freeze > 0 || p1.stun > 0) return;
+    if (mode !== 'play' || pendingReset || p1.freeze > 0 || p1.stun > 0) return;
     if (gameType === '3pt') {
       if (contest.p1Wait > 0 || ball.owner !== p1) return;
       if (!chargingP1) { chargingP1 = true; chargeValP1 = 0.14; chargeDirP1 = 1; }
@@ -729,9 +754,9 @@
     const params = getShotParams(p1, rhx);
     const is3 = params.is3 || gameType === '3pt';
     lastShooter = 'p1'; lastShotValue = (is3 || p1.fire > 0 || streak.p1 >= 3) ? 3 : 2;
+    if (gameType === 'match') matchStats.p1Att += 1;
     const dx = rhx - ball.x, sweet = Math.abs(chargeValP1 - 0.5);
-    const isGreen = sweet <= params.greenHalf;
-    const isYellow = !isGreen && sweet <= params.yellowHalf;
+    const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
     let missOffset = 0;
     if (!isGreen && !isYellow) { missOffset = (chargeValP1 < 0.5 ? -1 : 1) * (58 + (sweet - params.yellowHalf) * 145); ball.shotQuality = 'red'; }
     else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
@@ -747,12 +772,11 @@
     sfx.jump();
     if (isGreen) spawnConfetti(ball.x, ball.y, ['#22c55e', '#facc15', '#ffffff']);
     else if (ball.shotQuality === 'red') { sfx.miss(); if (gameType !== '3pt') showBanner('¡MAL TIRO! (ROJO)'); }
-
     if (gameType === '3pt') { contest.p1Attempts += 1; contest.p1Wait = 1.4; contest.p1Scored = false; }
   }
 
   function startChargeOrJumpP2() {
-    if (mode !== 'play' || pendingBonus || p2.freeze > 0 || p2.stun > 0) return;
+    if (mode !== 'play' || pendingReset || p2.freeze > 0 || p2.stun > 0) return;
     if (gameType === '3pt') {
       if (!is2P || contest.p2Wait > 0 || cpuBall.owner !== p2) return;
       if (!chargingP2) { chargingP2 = true; chargeValP2 = 0.14; chargeDirP2 = 1; }
@@ -791,6 +815,7 @@
     const lhx = leftHoopX(), hy = hoopY();
     const params = getShotParams(p2, lhx);
     lastShooter = 'p2'; lastShotValue = (params.is3 || streak.p2 >= 3) ? 3 : 2;
+    matchStats.p2Att += 1;
     const dx = lhx - ball.x, sweet = Math.abs(chargeValP2 - 0.5);
     const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
     let missOffset = 0;
@@ -821,13 +846,13 @@
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (!keys[e.code]) startChargeOrJumpP1(); }
     if (e.code === 'KeyE' || e.code === 'KeyS' || e.code === 'ShiftLeft') { if (!keys[e.code]) triggerSteal(p1, p2); }
     if (e.code === 'KeyF' && !keys[e.code]) triggerFeint(p1, p2);
+    if ((e.code === 'KeyQ' || e.code === 'KeyC') && !keys[e.code]) usePowerup('p1');
     if (is2P) {
       if (e.code === 'KeyI' && !keys[e.code]) startChargeOrJumpP2();
       if (e.code === 'KeyK' && !keys[e.code]) triggerSteal(p2, p1);
       if (e.code === 'KeyO' && !keys[e.code]) triggerFeint(p2, p1);
     }
     keys[e.code] = true;
-    if (e.code === 'KeyQ' && mode === 'play' && gameType === 'match' && !pendingBonus) openQuiz('fire', null);
   });
   window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
@@ -847,10 +872,12 @@
   bindTouch('btnJump', null, startChargeOrJumpP1, releaseChargeShotP1);
   bindTouch('btnSteal', null, () => triggerSteal(p1, p2), null);
   bindTouch('btnFeint', null, () => triggerFeint(p1, p2), null);
+  bindTouch('btnPwr', null, () => usePowerup('p1'), null);
   bindTouch('p1Left2', 'ArrowLeft'); bindTouch('p1Right2', 'ArrowRight');
   bindTouch('p1Jump2', null, startChargeOrJumpP1, releaseChargeShotP1);
   bindTouch('p1Steal2', null, () => triggerSteal(p1, p2), null);
   bindTouch('p1Feint2', null, () => triggerFeint(p1, p2), null);
+  bindTouch('p1Pwr2', null, () => usePowerup('p1'), null);
   bindTouch('p2Left2', 'KeyJ'); bindTouch('p2Right2', 'KeyL');
   bindTouch('p2Jump2', null, startChargeOrJumpP2, releaseChargeShotP2);
   bindTouch('p2Steal2', null, () => triggerSteal(p2, p1), null);
@@ -862,27 +889,31 @@
     initAudio(); gameType = 'match'; is2P = twoPlayer;
     if (!keepStage && !is2P) cpuLevel = STAGES[stageIdx].cpu;
     score = { p1: 0, p2: 0 }; streak = { p1: 0, p2: 0 };
-    matchTime = 120; shotClock = 12; overtime = false; lastTickSec = -1;
-    bonusCtx = null; pendingBonus = null; nextPossession = null;
-    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0;
+    matchStats = { p1Made: 0, p1Att: 0, p1Best: 0, p2Made: 0, p2Att: 0, p2Best: 0 };
+    matchHalf = 1; halftimeDone = false; p1Powerups = []; winnerSide = null;
+    shotClock = 14; lastTickSec = -1; pendingReset = null; nextPossession = null;
+    particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0; floatTexts.length = 0; projectiles.length = 0;
     chargingP1 = false; chargingP2 = false; cpuBall.active = false; cpuBall.owner = null;
     document.getElementById('movePad1P').style.display = 'flex';
     document.getElementById('btnFeint').style.display = 'flex';
     document.getElementById('btnSteal').style.display = 'flex';
+    document.getElementById('btnPwr').style.display = 'flex';
     document.getElementById('btnJumpLbl').textContent = 'DUNK';
     document.getElementById('ctrl1P').classList.toggle('hidden-ctrl', is2P);
     document.getElementById('ctrl2P').classList.toggle('hidden-ctrl', !is2P);
     document.getElementById('ctrl3PT2P').classList.add('hidden-ctrl');
-    resetPositions(); mode = 'play';
+    resetPositions();
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('pauseOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
-    document.getElementById('quizOverlay').classList.add('hidden');
     document.getElementById('wbOverlay').classList.add('hidden');
+    // Pre-match 3 English questions to earn up to 3 Power-Ups!
+    preMatchQuizLeft = 3; preMatchQuizEarned = 0;
+    openQuiz('match_pre', null);
   }
 
   function start3PtContest(twoPlayer) {
-    initAudio(); gameType = '3pt'; is2P = !!twoPlayer; lastTickSec = -1;
+    initAudio(); gameType = '3pt'; is2P = !!twoPlayer; lastTickSec = -1; winnerSide = null;
     contest = {
       preQuizLeft: is2P ? 0 : 3, preQuizCorrect: 0,
       timeLeft: 40,
@@ -892,9 +923,8 @@
       suddenDeath: false
     };
     cpuBall.active = false; cpuBall.owner = null; cpuBall.trail = [];
-    orbs.length = 0; particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0;
+    particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0; floatTexts.length = 0; projectiles.length = 0;
     chargingP1 = false; chargingP2 = false;
-
     if (is2P) {
       document.getElementById('ctrl1P').classList.add('hidden-ctrl');
       document.getElementById('ctrl2P').classList.add('hidden-ctrl');
@@ -906,20 +936,14 @@
       document.getElementById('movePad1P').style.display = 'none';
       document.getElementById('btnFeint').style.display = 'none';
       document.getElementById('btnSteal').style.display = 'none';
+      document.getElementById('btnPwr').style.display = 'none';
       document.getElementById('btnJumpLbl').textContent = 'SHOOT';
     }
-
     document.getElementById('menuOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
     document.getElementById('pauseOverlay').classList.add('hidden');
-
-    if (is2P) {
-      setupContestSpotP1(); setupContestSpotP2(true);
-      mode = 'play'; showBanner('¡3PT 2P! ¡A TIRAR!');
-    } else {
-      setupContestSpotP2(true);
-      openQuiz('3pt_pre', null);
-    }
+    if (is2P) { setupContestSpotP1(); setupContestSpotP2(true); mode = 'play'; showBanner('¡3PT 2P! ¡A TIRAR!'); }
+    else { setupContestSpotP2(true); openQuiz('3pt_pre', null); }
   }
 
   function setupContestSpotP1() {
@@ -938,7 +962,7 @@
     contest.p2Money = isMoneyIndex(contest.p2ShotIdx);
     const tx = W * spot.xFrac;
     if (instant || is2P) { p2.x = tx; p2.vx = 0; contest.p2TargetX = null; }
-    else { contest.p2TargetX = tx; }
+    else contest.p2TargetX = tx;
     p2.y = FLOOR_Y; p2.vy = 0; p2.facing = -1; p2.grounded = true; p2.spin = 0; p2.freeze = 0; p2.stun = 0;
     cpuBall.owner = p2; cpuBall.active = false; cpuBall.isMoney = contest.p2Money; cpuBall.trail = [];
     cpuBall.x = p2.x - 28; cpuBall.y = p2.y - 44;
@@ -951,7 +975,7 @@
     else if (nextPossession === 'p2') { ball.owner = p2; ball.x = p2.x - 28; ball.y = p2.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p2; }
     else { ball.x = W * 0.5; ball.y = FLOOR_Y - 130; ball.vx = 0; ball.vy = -120; ball.owner = null; lastOwner = null; }
     ball.rimHitCd = 0; ball.boardHitCd = 0; ball.squash = 0; ball.trail = [];
-    shotClock = 12; pendingBonus = null; chargingP1 = false; chargingP2 = false;
+    shotClock = 14; pendingReset = null; chargingP1 = false; chargingP2 = false;
   }
 
   onTap(document.getElementById('start1pBtn'), () => startGame(false));
@@ -960,7 +984,7 @@
   onTap(document.getElementById('start3pt2pBtn'), () => start3PtContest(true));
   onTap(document.getElementById('rematchBtn'), () => { if (gameType === '3pt') start3PtContest(is2P); else startGame(is2P, true); });
   function goMenu() {
-    mode = 'menu'; bonusCtx = null; pendingBonus = null; chargingP1 = false; chargingP2 = false; cpuBall.active = false; cpuBall.owner = null;
+    mode = 'menu'; pendingReset = null; chargingP1 = false; chargingP2 = false; cpuBall.active = false; cpuBall.owner = null; winnerSide = null;
     updateRecordUI();
     document.getElementById('pauseOverlay').classList.add('hidden');
     document.getElementById('winOverlay').classList.add('hidden');
@@ -968,28 +992,39 @@
   }
   onTap(document.getElementById('menuBtn'), goMenu);
   onTap(document.getElementById('winMenuBtn'), goMenu);
-  onTap(document.getElementById('quizBtn'), () => { document.getElementById('pauseOverlay').classList.add('hidden'); if (gameType === 'match') openQuiz('fire', null); else mode = 'play'; });
+
+  // --- Quiz (Pre-match, Halftime, and 3PT Pre-quiz) ---
+  function randomPowerup() {
+    const r = Math.random();
+    return r < 0.34 ? 'freeze' : (r < 0.67 ? 'speed' : 'fire');
+  }
 
   function awardQuizSuccess(type) {
     sfx.swish(); coins += 10; document.getElementById('coinDisplay').textContent = '● ' + coins;
     vocabStats[currentVocab.ans].streak += 1;
+
     if (type === '3pt_pre') {
       contest.preQuizCorrect += 1; contest.timeLeft += 4; contest.preQuizLeft -= 1;
       setTimeout(() => {
         if (contest.preQuizLeft > 0) openQuiz('3pt_pre', null);
         else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpotP1(); mode = 'play'; }
-      }, 520);
+      }, 480);
       return;
     }
-    if (bonusCtx) {
-      score[bonusCtx.who] += bonusCtx.basePts; showBanner(`🔥 x2 BONUS! +${bonusCtx.basePts} EXTRA`); bonusCtx = null;
-      setTimeout(() => { document.getElementById('quizOverlay').classList.add('hidden'); mode = 'play'; if (!checkWin()) resetPositions(); }, 650);
+
+    if (type === 'match_pre' || type === 'match_half') {
+      if (p1Powerups.length < 3) p1Powerups.push(randomPowerup());
+      preMatchQuizEarned += 1; preMatchQuizLeft -= 1;
+      setTimeout(() => {
+        if (preMatchQuizLeft > 0) openQuiz(type, null);
+        else {
+          document.getElementById('quizOverlay').classList.add('hidden');
+          resetPositions(); mode = 'play';
+          showBanner(type === 'match_half' ? '¡2ª PARTE! (A 30 PTS)' : '¡1ª PARTE! (DESC. 15)');
+        }
+      }, 480);
       return;
     }
-    if (type === 'freeze') { p2.freeze = 5.0; showBanner('RIVAL FROZEN! ❄️'); }
-    else if (type === 'speed') { p1.speed = 6.0; showBanner('TURBO BOOST! ⚡'); }
-    else { p1.fire = 6.0; showBanner('FIRE SHOT! 🔥'); }
-    setTimeout(() => { document.getElementById('quizOverlay').classList.add('hidden'); mode = 'play'; }, 520);
   }
 
   function handleQuizFail(type, speakWord) {
@@ -999,23 +1034,36 @@
       setTimeout(() => {
         if (contest.preQuizLeft > 0) openQuiz('3pt_pre', null);
         else { document.getElementById('quizOverlay').classList.add('hidden'); setupContestSpotP1(); mode = 'play'; }
-      }, 1200);
+      }, 1150);
       return;
     }
-    const wasBonus = !!bonusCtx; bonusCtx = null;
-    setTimeout(() => { document.getElementById('quizOverlay').classList.add('hidden'); mode = 'play'; if (wasBonus && !checkWin()) resetPositions(); }, 1500);
+    if (type === 'match_pre' || type === 'match_half') {
+      preMatchQuizLeft -= 1;
+      setTimeout(() => {
+        if (preMatchQuizLeft > 0) openQuiz(type, null);
+        else {
+          document.getElementById('quizOverlay').classList.add('hidden');
+          resetPositions(); mode = 'play';
+          showBanner(type === 'match_half' ? '¡2ª PARTE! (A 30 PTS)' : '¡1ª PARTE! (DESC. 15)');
+        }
+      }, 1150);
+      return;
+    }
   }
 
-  function openQuiz(type, bonusInfo) {
-    mode = 'quiz'; bonusCtx = bonusInfo || null; chargingP1 = false; chargingP2 = false; currentVocab = pickNextVocab();
+  function openQuiz(type) {
+    mode = 'quiz'; chargingP1 = false; chargingP2 = false; currentVocab = pickNextVocab();
     const badge = document.getElementById('quizBadge'), benefit = document.getElementById('quizBenefit');
     if (type === '3pt_pre') {
       badge.textContent = `🎯 CONCURSO 3PT (${4 - contest.preQuizLeft}/3)`; badge.style.background = '#facc15';
       benefit.textContent = `¡Acierta para sumar +4s AL RELOJ! (Tienes ${contest.timeLeft}s)`;
-    } else if (bonusCtx) { badge.textContent = `⭐ BONUS x2 (+${bonusCtx.basePts} EXTRA)`; badge.style.background = '#facc15'; benefit.textContent = '¡Acierta para duplicar los puntos de tu canasta!'; }
-    else if (type === 'freeze') { badge.textContent = '❄️ CONGELA'; badge.style.background = '#38bdf8'; benefit.textContent = '¡Acierta para CONGELAR al rival 5 segundos en un bloque de hielo!'; }
-    else if (type === 'speed') { badge.textContent = '⚡ TURBO'; badge.style.background = '#facc15'; benefit.textContent = '¡Acierta para correr mucho más rápido con chispas en los pies!'; }
-    else { badge.textContent = '🔥 FUEGO x3'; badge.style.background = '#fb923c'; benefit.textContent = '¡Acierta para encender el balón y que tus canastas valgan 3 puntos!'; }
+    } else if (type === 'match_half') {
+      badge.textContent = `⏸ DESCANSO (${4 - preMatchQuizLeft}/3)`; badge.style.background = '#38bdf8';
+      benefit.textContent = `¡Recarga comodines para la 2ª Parte! (Guardados: ${p1Powerups.length}/3)`;
+    } else {
+      badge.textContent = `⚡ COMODINES (${4 - preMatchQuizLeft}/3)`; badge.style.background = '#facc15';
+      benefit.textContent = `¡Acierta para guardar un comodín (❄️/⚡/🔥)! (${p1Powerups.length}/3)`;
+    }
 
     const modes = ['mc', 'listen', 'tf', 'scramble'];
     const canScramble = !currentVocab.ans.includes(' ') && currentVocab.ans.length <= 10;
@@ -1042,8 +1090,10 @@
       const ansWord = currentVocab.ans.toUpperCase(); let built = '';
       const ansBox = document.createElement('div'); ansBox.className = 'scr-answer'; ansBox.textContent = '_ '.repeat(ansWord.length).trim();
       const bank = document.createElement('div'); bank.className = 'scr-bank';
+      const tileEls = [];
       ansWord.split('').sort(() => Math.random() - 0.5).forEach(ch => {
         const t = document.createElement('button'); t.type = 'button'; t.className = 'scr-tile'; t.textContent = ch;
+        tileEls.push(t);
         onTap(t, () => {
           if (t.classList.contains('used')) return; t.classList.add('used'); built += ch; ansBox.textContent = built.split('').join(' ');
           if (built.length === ansWord.length) {
@@ -1053,7 +1103,16 @@
         });
         bank.appendChild(t);
       });
-      body.appendChild(ansBox); body.appendChild(bank); speakText(currentVocab.speak);
+      // CLEAR button so players can fix mistakes while spelling!
+      const clrBtn = document.createElement('button');
+      clrBtn.type = 'button'; clrBtn.className = 'scr-clear'; clrBtn.textContent = '↺ LIMPIAR';
+      onTap(clrBtn, () => {
+        built = '';
+        ansBox.style.background = '#f8fafc';
+        ansBox.textContent = '_ '.repeat(ansWord.length).trim();
+        tileEls.forEach(el => el.classList.remove('used'));
+      });
+      body.appendChild(ansBox); body.appendChild(bank); body.appendChild(clrBtn); speakText(currentVocab.speak);
     } else {
       const isListen = qMode === 'listen';
       modeTag.textContent = isListen ? 'LISTENING' : 'QUIZ';
@@ -1076,20 +1135,14 @@
 
   function showBanner(text) { banner = text; bannerTimer = 1.6; }
   function spawnConfetti(x, y, colors) {
-    for (let i = 0; i < 22; i++) {
-      particles.push({ x, y, vx: (Math.random() - 0.5) * 340, vy: -120 - Math.random() * 260, size: 5 + Math.random() * 5, color: colors[i % colors.length], life: 0.9 + Math.random() * 0.4 });
-    }
-  }
-  function spawnOrb() {
-    const types = ['freeze', 'fire', 'speed'];
-    const type = types[Math.floor(Math.random() * types.length)];
-    orbs.push({ type, x: W * (0.22 + Math.random() * 0.56), y: -30, vx: (Math.random() - 0.5) * 26, vy: 78, life: 11, phase: Math.random() * 6 });
+    for (let i = 0; i < 22; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 340, vy: -120 - Math.random() * 260, size: 5 + Math.random() * 5, color: colors[i % colors.length], life: 0.9 + Math.random() * 0.4 });
   }
 
   function finish3PtContest() {
     const isNewRec = !is2P && contest.p1Score > best3pt;
     if (isNewRec) { best3pt = contest.p1Score; try { localStorage.setItem(RECORD_KEY, String(best3pt)); } catch (e) {} }
     const won = contest.p1Score > contest.p2Score;
+    winnerSide = won ? 'p1' : 'p2';
     const earned = contest.p1Score * 4 + (won ? 20 : 0);
     coins += earned; document.getElementById('coinDisplay').textContent = '● ' + coins;
     updateRecordUI();
@@ -1099,11 +1152,10 @@
 
     mode = 'win';
     document.getElementById('winTitle').textContent = won ? '🏆 ¡GANA P1 (#33)!' : '🏆 ¡GANA P2 / SHARKS (#99)!';
-    document.getElementById('winSub').innerHTML =
-      `Marcador: <strong>${contest.p1Score} - ${contest.p2Score}</strong>${contest.suddenDeath ? ' (Muerte Súbita)' : ''}<br>` +
-      `P1: ${contest.p1Made}/${contest.p1Attempts} (${p1Pct}%) • Mejor Racha: ${contest.p1BestStreak}<br>` +
-      `P2: ${contest.p2Made}/${contest.p2Attempts} (${p2Pct}%) • Mejor Racha: ${contest.p2BestStreak}` +
-      `${isNewRec ? '<br><strong>¡NUEVO RÉCORD PERSONAL!</strong>' : ''}`;
+    document.getElementById('winSub').textContent = `Marcador final: ${contest.p1Score} - ${contest.p2Score}${contest.suddenDeath ? ' (Muerte Súbita)' : ''}${isNewRec ? ' • ¡NUEVO RÉCORD!' : ''}`;
+    document.getElementById('winStats').innerHTML =
+      `<div class="stat-box"><strong>P1 (#33) ${won ? '🥇' : '😞'}</strong>Aciertos: ${contest.p1Made}/${contest.p1Attempts} (${p1Pct}%)<br>Mejor racha: ${contest.p1BestStreak}</div>` +
+      `<div class="stat-box"><strong>${is2P ? 'P2 (#99)' : 'SHARKS (#99)'} ${!won ? '🥇' : '😞'}</strong>Aciertos: ${contest.p2Made}/${contest.p2Attempts} (${p2Pct}%)<br>Mejor racha: ${contest.p2BestStreak}</div>`;
     document.getElementById('rematchBtn').textContent = 'REPETIR CONCURSO';
     document.getElementById('winOverlay').classList.remove('hidden');
   }
@@ -1117,6 +1169,12 @@
     let dt = rawDt;
     if (slowMoTimer > 0) { slowMoTimer = Math.max(0, slowMoTimer - rawDt); dt = rawDt * 0.28; }
     if (mode === 'play') update(dt, rawDt);
+    // Keep winner celebrating with confetti on end screen!
+    if (mode === 'win' && winnerSide && Math.random() < 0.08) {
+      const w = winnerSide === 'p1' ? p1 : p2;
+      spawnConfetti(w.x, w.y - w.h - 10, ['#facc15', '#ef4444', '#38bdf8', '#22c55e']);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * rawDt; pt.y += pt.vy * rawDt; pt.vy += 450 * rawDt; pt.life -= rawDt; if (pt.life <= 0) particles.splice(i, 1); }
     camZoom += (targetZoom - camZoom) * Math.min(1, rawDt * 6);
     camX += (targetCamX - camX) * Math.min(1, rawDt * 6);
     camY += (targetCamY - camY) * Math.min(1, rawDt * 6);
@@ -1139,28 +1197,54 @@
     for (let i = boardFlashes.length - 1; i >= 0; i--) { boardFlashes[i].life -= rawDt * 3.2; if (boardFlashes[i].life <= 0) boardFlashes.splice(i, 1); }
     for (let i = swishRings.length - 1; i >= 0; i--) { swishRings[i].life -= rawDt * 2.2; if (swishRings[i].life <= 0) swishRings.splice(i, 1); }
     for (let i = feintGhosts.length - 1; i >= 0; i--) { feintGhosts[i].life -= rawDt * 2.4; if (feintGhosts[i].life <= 0) feintGhosts.splice(i, 1); }
+    for (let i = floatTexts.length - 1; i >= 0; i--) { floatTexts[i].y += floatTexts[i].vy * rawDt; floatTexts[i].life -= rawDt * 1.1; if (floatTexts[i].life <= 0) floatTexts.splice(i, 1); }
+
+    // Update visible power-up projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      const tx = pr.target.x, ty = pr.target.y - 54;
+      const dx = tx - pr.x, dy = ty - pr.y, dist = Math.hypot(dx, dy);
+      if (dist < 28) {
+        if (pr.type === 'freeze') {
+          pr.target.freeze = 5.0;
+          spawnConfetti(tx, ty, ['#38bdf8', '#bae6fd', '#ffffff']);
+          spawnFloatText(tx, ty - 40, '❄️ ¡CONGELADO!', '#38bdf8', 26);
+          sfx.clank();
+        }
+        projectiles.splice(i, 1);
+      } else {
+        pr.x += (dx / dist) * pr.speed * rawDt;
+        pr.y += (dy / dist) * pr.speed * rawDt;
+      }
+    }
 
     if (slowMoTimer > 0) { targetZoom = 1.16; targetCamX = (lastShooter === 'p1' ? rightHoopX() : leftHoopX()) - W * 0.5; targetCamY = hoopY() - H * 0.45; }
-    else if (gameType === 'match' && !overtime && matchTime <= 5 && matchTime > 0) { targetZoom = 1.07; targetCamX = (ball.x - W * 0.5) * 0.35; targetCamY = 0; }
     else { targetZoom = 1; targetCamX = 0; targetCamY = 0; }
 
-    if (pendingBonus) {
-      pendingBonus.timer -= rawDt;
-      const scorer = pendingBonus.who === 'p1' ? p1 : p2;
-      if (scorer.grounded && scorer.celebrate > 0) { scorer.vy = -360; scorer.grounded = false; spawnDust(scorer.x, FLOOR_Y, 4); }
+    // Short celebratory pause after scoring in match mode (NO quiz interruption!)
+    if (pendingReset) {
+      pendingReset.timer -= rawDt;
+      const scorer = pendingReset.who === 'p1' ? p1 : p2;
+      if (scorer.grounded && scorer.celebrate > 0) { scorer.vy = -340; scorer.grounded = false; spawnDust(scorer.x, FLOOR_Y, 4); }
       [p1, p2].forEach(p => { p.vy += 1400 * rawDt; p.y += p.vy * rawDt; if (p.y >= FLOOR_Y) { p.y = FLOOR_Y; p.vy = 0; p.grounded = true; } });
       ball.vy += 900 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
       if (ball.y + ball.r > FLOOR_Y) { ball.y = FLOOR_Y - ball.r; ball.vy *= -0.5; }
-      for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 600 * dt; pt.life -= rawDt; if (pt.life <= 0) particles.splice(i, 1); }
-      if (pendingBonus.timer <= 0) {
-        const info = pendingBonus; pendingBonus = null;
-        if (info.who === 'p2' && !is2P) { if (!checkWin()) resetPositions(); }
-        else if (score[info.who] >= 19) checkWin();
-        else openQuiz('fire', { who: info.who, basePts: info.basePts });
+      if (pendingReset.timer <= 0) {
+        pendingReset = null;
+        if (checkWin()) return;
+        // Halftime check at 15 points!
+        if (!halftimeDone && (score.p1 >= HALFTIME_TARGET || score.p2 >= HALFTIME_TARGET)) {
+          halftimeDone = true; matchHalf = 2;
+          preMatchQuizLeft = 3; preMatchQuizEarned = 0;
+          openQuiz('match_half', null);
+          return;
+        }
+        resetPositions();
       }
       return;
     }
 
+    // 3-Point Contest update
     if (gameType === '3pt') {
       if (!contest.suddenDeath) {
         contest.timeLeft -= rawDt;
@@ -1185,7 +1269,8 @@
       if (!is2P && contest.p2Wait <= 0 && !cpuBall.active && contest.p2TargetX === null) {
         contest.p2Timer -= rawDt;
         if (contest.p2Timer <= 0) {
-          const hitProb = cpuLevel === 'easy' ? 0.36 : (cpuLevel === 'pro' ? 0.72 : 0.54);
+          // Clear CPU difficulty difference in 3PT Contest!
+          const hitProb = cpuLevel === 'easy' ? 0.28 : (cpuLevel === 'pro' ? 0.78 : 0.54);
           const willMake = Math.random() < hitProb;
           const isMoney = isMoneyIndex(contest.p2ShotIdx);
           contest.p2Money = isMoney; contest.p2Attempts += 1;
@@ -1198,28 +1283,23 @@
           cpuBall.vx = (lhx + offset - cpuBall.x) / flightT;
           cpuBall.vy = (hy - cpuBall.y - 0.5 * 1100 * flightT * flightT) / flightT;
           contest.p2Wait = 1.6; contest.p2Scored = false;
-          contest.p2Timer = cpuLevel === 'easy' ? 3.2 : (cpuLevel === 'pro' ? 1.6 : 2.3);
+          contest.p2Timer = cpuLevel === 'easy' ? 3.8 : (cpuLevel === 'pro' ? 1.4 : 2.3);
         }
       }
 
       if (cpuBall.owner) {
-        cpuBall.x = p2.x + p2.facing * 26;
-        cpuBall.y = p2.y - 44 + Math.sin(performance.now() * 0.015) * 8;
-        cpuBall.rot += p2.vx * dt * 0.03;
+        cpuBall.x = p2.x + p2.facing * 26; cpuBall.y = p2.y - 44 + Math.sin(performance.now() * 0.015) * 8; cpuBall.rot += p2.vx * dt * 0.03;
       } else if (cpuBall.active) {
-        cpuBall.trail.push({ x: cpuBall.x, y: cpuBall.y, rot: cpuBall.rot });
-        if (cpuBall.trail.length > 5) cpuBall.trail.shift();
-        cpuBall.vy += 1100 * dt; cpuBall.x += cpuBall.vx * dt; cpuBall.y += cpuBall.vy * dt;
-        cpuBall.rot += (cpuBall.vx * 0.035 - 2.6) * dt;
+        cpuBall.trail.push({ x: cpuBall.x, y: cpuBall.y, rot: cpuBall.rot }); if (cpuBall.trail.length > 5) cpuBall.trail.shift();
+        cpuBall.vy += 1100 * dt; cpuBall.x += cpuBall.vx * dt; cpuBall.y += cpuBall.vy * dt; cpuBall.rot += (cpuBall.vx * 0.035 - 2.6) * dt;
         const lhx = leftHoopX(), hy = hoopY();
         if (!cpuBall.scored && cpuBall.quality !== 'red' && Math.abs(cpuBall.x - lhx) < 36 && Math.abs(cpuBall.y - hy) < 30 && cpuBall.vy > 0) {
           cpuBall.scored = true; contest.p2Scored = true; contest.p2Made += 1; contest.p2Streak += 1;
           if (contest.p2Streak > contest.p2BestStreak) contest.p2BestStreak = contest.p2Streak;
-          const hotBonus = contest.p2Streak >= 3 ? 1 : 0;
-          contest.p2Score += (cpuBall.isMoney ? 2 : 1) + hotBonus;
-          netSwingL = 1; rimBounceL = 0.85; cheerR = 1;
-          if (cpuBall.quality === 'green') { swishRings.push({ x: lhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); }
-          else sfx.swish();
+          const pts = (cpuBall.isMoney ? 2 : 1) + (contest.p2Streak >= 3 ? 1 : 0);
+          contest.p2Score += pts; netSwingL = 1; rimBounceL = 0.85; cheerR = 1;
+          spawnFloatText(lhx, hy - 36, `+${pts}`, '#38bdf8', 36);
+          if (cpuBall.quality === 'green') { swishRings.push({ x: lhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); } else sfx.swish();
           spawnConfetti(lhx, hy, cpuBall.isMoney ? ['#facc15', '#38bdf8'] : ['#38bdf8', '#ffffff']);
         }
         if (cpuBall.y + cpuBall.r > FLOOR_Y) cpuBall.active = false;
@@ -1243,22 +1323,11 @@
       }
     }
 
-    if (gameType === 'match' && !overtime) {
-      matchTime -= rawDt;
-      const ceilSec = Math.ceil(matchTime);
-      if (ceilSec <= 5 && ceilSec > 0 && ceilSec !== lastTickSec) { lastTickSec = ceilSec; sfx.tick(); }
-      if (matchTime <= 0) {
-        matchTime = 0; sfx.buzzer();
-        if (score.p1 === score.p2) { overtime = true; showBanner('OVERTIME! NEXT SCORE WINS'); }
-        else { endMatch(score.p1 > score.p2 ? 'p1' : 'p2'); return; }
-      }
-    }
-
     if (gameType === 'match' && ball.owner) {
-      if (ball.owner !== lastOwner) { shotClock = 12; lastOwner = ball.owner; }
+      if (ball.owner !== lastOwner) { shotClock = 14; lastOwner = ball.owner; }
       shotClock -= rawDt;
       if (shotClock <= 0) {
-        shotClock = 12; const other = ball.owner === p1 ? p2 : p1;
+        shotClock = 14; const other = ball.owner === p1 ? p2 : p1;
         ball.owner.pickupCd = 1.0; ball.owner = other; lastOwner = other;
         sfx.buzzer(); showBanner('SHOT CLOCK! TURNOVER');
       }
@@ -1293,6 +1362,7 @@
 
     ['btnSteal', 'p1Steal2'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('cooldown', p1.stealCd > 0); });
     ['btnFeint', 'p1Feint2'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('cooldown', p1.feintCd > 0); });
+    ['btnPwr', 'p1Pwr2'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('cooldown', p1Powerups.length === 0); });
     const p2s = document.getElementById('p2Steal2'); if (p2s) p2s.classList.toggle('cooldown', p2.stealCd > 0);
     const p2f = document.getElementById('p2Feint2'); if (p2f) p2f.classList.toggle('cooldown', p2.feintCd > 0);
 
@@ -1322,6 +1392,7 @@
           if (ball.owner === p2 && Math.abs(p2.x - lhx) < cfg.shootRange && p2.grounded && p2.shootCd <= 0) {
             p2.vy = -520; p2.grounded = false; p2.pickupCd = 0.9; p2.shootCd = cfg.shootCd;
             const is3 = p2.x >= threePtLeftX(); lastShooter = 'p2'; lastShotValue = is3 ? 3 : 2;
+            matchStats.p2Att += 1;
             const flightT = is3 ? 0.96 : 0.68, offset = (Math.random() - 0.5) * 2 * cfg.err;
             ball.owner = null; ball.shotQuality = 'green';
             ball.vx = (lhx + offset - ball.x) / flightT;
@@ -1348,11 +1419,7 @@
       if (isHotP && Math.random() < 0.65) {
         particles.push({ x: p.x + (Math.random() - 0.5) * 44, y: p.y - 20 - Math.random() * 65, vx: (Math.random() - 0.5) * 35, vy: -80 - Math.random() * 90, size: 6 + Math.random() * 5, color: Math.random() < 0.45 ? '#fef08a' : (Math.random() < 0.5 ? '#fb923c' : '#ef4444'), life: 0.35 + Math.random() * 0.2 });
       }
-      if (p.y >= FLOOR_Y) {
-        p.y = FLOOR_Y; p.vy = 0; p.grounded = true;
-        p.dunking = false; p.dunkTargetX = null; p.spin = 0;
-        if (wasAir) { p.landSquash = 1; spawnDust(p.x, FLOOR_Y, 6); }
-      }
+      if (p.y >= FLOOR_Y) { p.y = FLOOR_Y; p.vy = 0; p.grounded = true; p.dunking = false; p.dunkTargetX = null; p.spin = 0; if (wasAir) { p.landSquash = 1; spawnDust(p.x, FLOOR_Y, 6); } }
       p.x = Math.max(54, Math.min(W - 54, p.x));
     });
 
@@ -1362,15 +1429,9 @@
       ball.x = o.x + o.facing * (28 - fakeArc * 16);
       ball.y = o.y - 44 - fakeArc * 56 + (o.feintT > 0 ? 0 : Math.sin(performance.now() * 0.015) * 10);
       ball.rot += o.vx * dt * 0.03; ball.trail = [];
-      const isHot = (gameType === '3pt' && (contest.p1Money || contest.p1Streak >= 3)) || (o === p1 && (p1.fire > 0 || streak.p1 >= 3)) || (o === p2 && streak.p2 >= 3);
-      if (isHot && Math.random() < 0.75) {
-        particles.push({ x: ball.x + (Math.random() - 0.5) * 14, y: ball.y + (Math.random() - 0.5) * 14, vx: (Math.random() - 0.5) * 40, vy: -70 - Math.random() * 70, size: 6, color: Math.random() < 0.4 ? '#fef08a' : '#fb923c', life: 0.32 });
-      }
     } else {
-      ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot });
-      if (ball.trail.length > 5) ball.trail.shift();
-      ball.vy += 1100 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt;
-      ball.rot += (ball.vx * 0.035 + 2.6) * dt;
+      ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot }); if (ball.trail.length > 5) ball.trail.shift();
+      ball.vy += 1100 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
 
       if (ball.y + ball.r > FLOOR_Y) { ball.y = FLOOR_Y - ball.r; if (Math.abs(ball.vy) > 90) { ball.squash = 1; sfx.bounce(); spawnDust(ball.x, FLOOR_Y, 2); } ball.vy *= -0.72; ball.vx *= 0.88; }
       if (ball.x < ball.r) { ball.x = ball.r; ball.vx *= -0.8; ball.squash = 0.6; }
@@ -1378,12 +1439,8 @@
 
       if (ball.boardHitCd <= 0) {
         const bbTop = hy - 62, bbBot = hy + 24;
-        if (ball.y > bbTop && ball.y < bbBot && ball.x - ball.r < lhx - 18 && ball.x > lhx - 36 && ball.vx < 0) {
-          ball.x = lhx - 18 + ball.r; ball.vx = Math.abs(ball.vx) * 0.55; ball.boardHitCd = 0.28; ball.squash = 0.55; boardFlashes.push({ x: lhx - 18, y: ball.y, life: 1 }); sfx.board();
-        }
-        if (ball.y > bbTop && ball.y < bbBot && ball.x + ball.r > rhx + 18 && ball.x < rhx + 36 && ball.vx > 0) {
-          ball.x = rhx + 18 - ball.r; ball.vx = -Math.abs(ball.vx) * 0.55; ball.boardHitCd = 0.28; ball.squash = 0.55; boardFlashes.push({ x: rhx + 18, y: ball.y, life: 1 }); sfx.board();
-        }
+        if (ball.y > bbTop && ball.y < bbBot && ball.x - ball.r < lhx - 18 && ball.x > lhx - 36 && ball.vx < 0) { ball.x = lhx - 18 + ball.r; ball.vx = Math.abs(ball.vx) * 0.55; ball.boardHitCd = 0.28; ball.squash = 0.55; boardFlashes.push({ x: lhx - 18, y: ball.y, life: 1 }); sfx.board(); }
+        if (ball.y > bbTop && ball.y < bbBot && ball.x + ball.r > rhx + 18 && ball.x < rhx + 36 && ball.vx > 0) { ball.x = rhx + 18 - ball.r; ball.vx = -Math.abs(ball.vx) * 0.55; ball.boardHitCd = 0.28; ball.squash = 0.55; boardFlashes.push({ x: rhx + 18, y: ball.y, life: 1 }); sfx.board(); }
       }
 
       if (gameType === 'match') {
@@ -1403,11 +1460,7 @@
         const outerRims = [{ x: lhx - 28, y: hy }, { x: rhx + 28, y: hy }];
         for (const r of outerRims) {
           const d = Math.hypot(ball.x - r.x, ball.y - r.y);
-          if (d < ball.r + 4) {
-            ball.rimHitCd = 0.35; const nx = (ball.x - r.x) / (d || 1);
-            ball.vx = nx * 190; ball.vy = -230; ball.squash = 0.5;
-            if (r.x < W * 0.5) rimBounceL = 0.6; else rimBounceR = 0.6; sfx.clank(); break;
-          }
+          if (d < ball.r + 4) { ball.rimHitCd = 0.35; const nx = (ball.x - r.x) / (d || 1); ball.vx = nx * 190; ball.vy = -230; ball.squash = 0.5; if (r.x < W * 0.5) rimBounceL = 0.6; else rimBounceR = 0.6; sfx.clank(); break; }
         }
       }
 
@@ -1424,76 +1477,72 @@
           if (!contest.p1Scored) {
             contest.p1Scored = true; contest.p1Streak += 1;
             if (contest.p1Streak > contest.p1BestStreak) contest.p1BestStreak = contest.p1Streak;
-            const hotBonus = contest.p1Streak >= 3 ? 1 : 0;
-            const pts = (contest.p1Money ? 2 : 1) + hotBonus;
+            const pts = (contest.p1Money ? 2 : 1) + (contest.p1Streak >= 3 ? 1 : 0);
             contest.p1Score += pts; contest.p1Made += 1;
             cheerL = 1; shake = 9; netSwingR = 1; rimBounceR = 0.9;
-            if (ball.shotQuality === 'green') {
-              swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean();
-              showBanner(contest.p1Money ? `¡LIMPIA! ★ +${pts}` : `¡LIMPIA! +${pts}`);
-            } else {
-              sfx.swish();
-              showBanner(contest.p1Money ? `★ MONEY BALL! +${pts}` : (hotBonus ? '🔥 ON FIRE! +2' : '¡TRIPLE! +1'));
-            }
+            spawnFloatText(rhx, hy - 36, `+${pts}`, contest.p1Money ? '#facc15' : '#22c55e', 46);
+            if (ball.shotQuality === 'green') { swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); showBanner('¡LIMPIA!'); }
+            else sfx.swish();
             spawnConfetti(rhx, hy, contest.p1Money ? ['#facc15', '#ffffff', '#fb923c'] : ['#22c55e', '#facc15', '#ffffff']);
           }
         } else {
           const pts = (lastShooter === 'p1' ? lastShotValue : 2);
-          score.p1 += pts; streak.p1 += 1; streak.p2 = 0; p1.celebrate = 1; cheerL = 1; nextPossession = 'p2';
+          score.p1 += pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1;
+          if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1;
+          p1.celebrate = 1; cheerL = 1; nextPossession = 'p2';
           sfx.swish(); shake = 9; netSwingR = 1; rimBounceR = Math.max(rimBounceR, 0.85);
+          spawnFloatText(rhx, hy - 36, pts === 3 ? '+3 🔥' : '+2', '#facc15', 52);
           spawnConfetti(rhx, hy, ['#facc15', '#ef4444', '#ffffff']);
-          if (overtime) { endMatch('p1'); return; }
-          showBanner(streak.p1 === 3 ? 'ON FIRE! 🔥🔥🔥' : (pts === 3 ? 'FROM DOWNTOWN! +3' : 'SWISH! +2'));
-          pendingBonus = { who: 'p1', basePts: pts, timer: 0.92 }; return;
+          showBanner(pts === 3 ? '¡TRIPLE! +3' : 'CANASTA! +2');
+          pendingReset = { who: 'p1', timer: 1.05 }; return;
         }
       } else if (gameType === 'match' && allowScore && Math.abs(ball.x - lhx) < 38 && Math.abs(ball.y - hy) < 32 && ball.vy > 0) {
         const pts = (lastShooter === 'p2' ? lastShotValue : 2);
-        score.p2 += pts; streak.p2 += 1; streak.p1 = 0; p2.celebrate = 1; cheerR = 1; nextPossession = 'p1';
+        score.p2 += pts; streak.p2 += 1; streak.p1 = 0; matchStats.p2Made += 1;
+        if (streak.p2 > matchStats.p2Best) matchStats.p2Best = streak.p2;
+        p2.celebrate = 1; cheerR = 1; nextPossession = 'p1';
         sfx.swish(); shake = 7; netSwingL = 1; rimBounceL = Math.max(rimBounceL, 0.85);
+        spawnFloatText(lhx, hy - 36, pts === 3 ? '+3' : '+2', '#38bdf8', 52);
         spawnConfetti(lhx, hy, ['#38bdf8', '#ffffff']);
-        if (overtime) { endMatch('p2'); return; }
-        showBanner(pts === 3 ? 'SHARKS TRIPLE! +3' : 'SHARKS +2');
-        pendingBonus = { who: 'p2', basePts: pts, timer: 0.92 }; return;
+        showBanner(pts === 3 ? 'SHARKS +3' : 'SHARKS +2');
+        pendingReset = { who: 'p2', timer: 1.05 }; return;
       }
     }
 
-    if (gameType === 'match') {
-      orbTimer += rawDt;
-      if (orbTimer > 6.5 && orbs.length < 2) { orbTimer = 0; spawnOrb(); }
-      for (let i = orbs.length - 1; i >= 0; i--) {
-        const o = orbs[i]; o.life -= rawDt; o.phase += rawDt * 4;
-        o.x += o.vx * dt; o.y += o.vy * dt;
-        if (o.y > FLOOR_Y - 26) { o.y = FLOOR_Y - 26; o.vy *= -0.45; }
-        const dx = p1.x - o.x, dy = (p1.y - 52) - o.y, dist = Math.hypot(dx, dy);
-        if (dist < 115 && dist > 1) { o.x += (dx / dist) * 140 * rawDt; o.y += (dy / dist) * 140 * rawDt; }
-        if (dist < 58) { sfx.orb(); const t = o.type; orbs.splice(i, 1); openQuiz(t, null); break; }
-        if (o.life <= 0 || o.x < -60 || o.x > W + 60) orbs.splice(i, 1);
-      }
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 450 * dt; pt.life -= rawDt; if (pt.life <= 0) particles.splice(i, 1); }
     for (let i = dusts.length - 1; i >= 0; i--) { const d = dusts[i]; d.x += d.vx * dt; d.y += d.vy * dt; d.r += rawDt * 8; d.life -= rawDt; if (d.life <= 0) dusts.splice(i, 1); }
   }
 
-  function checkWin() { if (score.p1 >= 19) { endMatch('p1'); return true; } if (score.p2 >= 19) { endMatch('p2'); return true; } return false; }
+  function checkWin() {
+    if (score.p1 >= MATCH_TARGET) { endMatch('p1'); return true; }
+    if (score.p2 >= MATCH_TARGET) { endMatch('p2'); return true; }
+    return false;
+  }
 
   function endMatch(winner) {
-    mode = 'win'; const remBtn = document.getElementById('rematchBtn');
-    if (!is2P && winner === 'p1') {
+    mode = 'win'; winnerSide = winner;
+    const won = winner === 'p1';
+    const remBtn = document.getElementById('rematchBtn');
+    const p1Pct = matchStats.p1Att > 0 ? Math.round((matchStats.p1Made / matchStats.p1Att) * 100) : 0;
+    const p2Pct = matchStats.p2Att > 0 ? Math.round((matchStats.p2Made / matchStats.p2Att) * 100) : 0;
+
+    if (!is2P && won) {
       if (stageIdx < 2) {
-        document.getElementById('winTitle').textContent = `¡PASAS DE RONDA! 🏆`;
+        document.getElementById('winTitle').textContent = `🏆 ¡PASAS DE RONDA!`;
         document.getElementById('winSub').textContent = `${STAGES[stageIdx].name}: ${score.p1} - ${score.p2} • Siguiente: ${STAGES[stageIdx + 1].name}`;
         remBtn.textContent = `JUGAR ${STAGES[stageIdx + 1].name}`; stageIdx += 1; cpuLevel = STAGES[stageIdx].cpu;
       } else {
-        document.getElementById('winTitle').textContent = '¡CAMPEÓN DEL MUNDO! 🏆';
+        document.getElementById('winTitle').textContent = '🏆 ¡CAMPEÓN DEL MUNDO!';
         document.getElementById('winSub').textContent = `Final: ${score.p1} - ${score.p2}`;
         remBtn.textContent = 'NUEVO TORNEO'; stageIdx = 0; cpuLevel = STAGES[0].cpu;
       }
     } else {
-      document.getElementById('winTitle').textContent = winner === 'p1' ? 'ROMAREDA WINS! 🏆' : 'SHARKS WIN!';
-      document.getElementById('winSub').textContent = `Final Score: ${score.p1} - ${score.p2}${overtime ? ' (OT)' : ''}`;
+      document.getElementById('winTitle').textContent = won ? '🏆 ROMAREDA WINS!' : '🏆 SHARKS WIN!';
+      document.getElementById('winSub').textContent = `Marcador final: ${score.p1} - ${score.p2}`;
       remBtn.textContent = 'PLAY AGAIN';
     }
+    document.getElementById('winStats').innerHTML =
+      `<div class="stat-box"><strong>P1 (#33) ${won ? '🥇' : '😞'}</strong>Puntos: ${score.p1}<br>Tiros: ${matchStats.p1Made}/${matchStats.p1Att} (${p1Pct}%)<br>Mejor racha: ${matchStats.p1Best}</div>` +
+      `<div class="stat-box"><strong>${is2P ? 'P2 (#99)' : 'SHARKS (#99)'} ${!won ? '🥇' : '😞'}</strong>Puntos: ${score.p2}<br>Tiros: ${matchStats.p2Made}/${matchStats.p2Att} (${p2Pct}%)<br>Mejor racha: ${matchStats.p2Best}</div>`;
     document.getElementById('winOverlay').classList.remove('hidden');
   }
 
@@ -1524,7 +1573,6 @@
       ctx.fillStyle = colors[i % colors.length]; ctx.beginPath(); ctx.moveTo(px - 7, y + sag); ctx.lineTo(px + 7, y + sag); ctx.lineTo(px, y + sag + 12); ctx.closePath(); ctx.fill();
     }
   }
-  function formatClock(sec) { const s = Math.max(0, Math.ceil(sec)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 
   function drawBasketball(x, y, r, rot, isHot, alpha = 1, squashAmt = 0, isMoney = false) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
@@ -1543,6 +1591,24 @@
     ctx.beginPath(); ctx.ellipse(r * 0.72, 0, r * 0.55, r * 0.92, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.36, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPowerupPocket(cx, cy) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cx - 56, cy - 16, 112, 32, 16); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const px = cx - 34 + i * 34;
+      const p = p1Powerups[i];
+      ctx.fillStyle = p ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.06)';
+      ctx.beginPath(); ctx.arc(px, cy, 12, 0, Math.PI * 2); ctx.fill();
+      if (p) {
+        const icon = p === 'freeze' ? '❄️' : (p === 'speed' ? '⚡' : '🔥');
+        ctx.font = '15px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(icon, px, cy + 1);
+      }
+    }
     ctx.restore();
   }
 
@@ -1600,15 +1666,9 @@
     const rimLeft = dir === 1 ? x - 18 : x - 26, rimRight = dir === 1 ? x + 26 : x + 18, ry = y + rimDrop;
     const sway = Math.sin(performance.now() * 0.025) * swing * 12;
     ctx.strokeStyle = 'rgba(203, 213, 225, 0.85)'; ctx.lineWidth = 1.8; ctx.beginPath();
-    for (let i = 0; i <= 4; i++) {
-      const t = i / 4;
-      ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 2);
-      ctx.lineTo(rimLeft + 7 + (rimRight - rimLeft - 14) * t + sway, ry + 32);
-    }
-    ctx.moveTo(rimLeft + 3, ry + 11); ctx.lineTo(rimRight - 3 + sway * 0.35, ry + 11);
-    ctx.stroke();
-    ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.ellipse((rimLeft + rimRight) / 2, ry, (rimRight - rimLeft) / 2, 4, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i <= 4; i++) { const t = i / 4; ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 2); ctx.lineTo(rimLeft + 7 + (rimRight - rimLeft - 14) * t + sway, ry + 32); }
+    ctx.moveTo(rimLeft + 3, ry + 11); ctx.lineTo(rimRight - 3 + sway * 0.35, ry + 11); ctx.stroke();
+    ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse((rimLeft + rimRight) / 2, ry, (rimRight - rimLeft) / 2, 4, 0, Math.PI, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 
@@ -1618,15 +1678,9 @@
     const sway = Math.sin(performance.now() * 0.025) * swing * 12;
     ctx.save();
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.96)'; ctx.lineWidth = 2.2; ctx.beginPath();
-    for (let i = 0; i <= 4; i++) {
-      const t = i / 4;
-      ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 3);
-      ctx.lineTo(rimLeft + 6 + (rimRight - rimLeft - 12) * t + sway, ry + 35);
-    }
+    for (let i = 0; i <= 4; i++) { const t = i / 4; ctx.moveTo(rimLeft + (rimRight - rimLeft) * t, ry + 3); ctx.lineTo(rimLeft + 6 + (rimRight - rimLeft - 12) * t + sway, ry + 35); }
     ctx.moveTo(rimLeft + 2, ry + 14); ctx.lineTo(rimRight - 2 + sway * 0.45, ry + 14);
-    ctx.moveTo(rimLeft + 4, ry + 25); ctx.lineTo(rimRight - 4 + sway * 0.8, ry + 25);
-    ctx.stroke();
-
+    ctx.moveTo(rimLeft + 4, ry + 25); ctx.lineTo(rimRight - 4 + sway * 0.8, ry + 25); ctx.stroke();
     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(rimLeft, ry + 1); ctx.lineTo(rimRight, ry + 1); ctx.stroke();
     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.moveTo(rimLeft, ry + 1); ctx.lineTo(rimRight, ry + 1); ctx.stroke();
     ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(rimLeft + 2, ry - 0.5); ctx.lineTo(rimRight - 2, ry - 0.5); ctx.stroke();
@@ -1715,7 +1769,6 @@
       ctx.save(); ctx.fillStyle = contest.p1Money ? 'rgba(250, 204, 21, 0.38)' : 'rgba(250, 204, 21, 0.2)';
       ctx.strokeStyle = contest.p1Money ? '#facc15' : '#ef4444'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(s1x, FLOOR_Y + 6, 36, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-
       const s2x = W * SPOTS_3PT_P2[contest.p2SpotIdx].xFrac;
       ctx.save(); ctx.fillStyle = contest.p2Money ? 'rgba(250, 204, 21, 0.38)' : 'rgba(56, 189, 248, 0.24)';
       ctx.strokeStyle = contest.p2Money ? '#facc15' : '#38bdf8'; ctx.lineWidth = 3;
@@ -1729,31 +1782,19 @@
     ctx.textAlign = 'center';
 
     if (gameType === '3pt') {
-      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px system-ui';
-      ctx.fillText('P1 (#33)', sbX + sbW * 0.23, sbY + 22);
-      ctx.fillText(is2P ? 'P2 (#99)' : 'SHARKS', sbX + sbW * 0.77, sbY + 22);
-      ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui';
-      ctx.fillText(String(contest.p1Score).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillText(String(contest.p2Score).padStart(2, '0'), sbX + sbW * 0.77, sbY + 68);
-
-      const low3 = !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0;
-      const blinkRed = low3 && Math.sin(nowSec * 14) > 0;
-      ctx.fillStyle = (contest.suddenDeath || isClutchTime() || blinkRed) ? '#ef4444' : '#ffffff';
-      ctx.font = '900 22px system-ui';
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px system-ui'; ctx.fillText('P1 (#33)', sbX + sbW * 0.23, sbY + 22); ctx.fillText(is2P ? 'P2 (#99)' : 'SHARKS', sbX + sbW * 0.77, sbY + 22);
+      ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui'; ctx.fillText(String(contest.p1Score).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(String(contest.p2Score).padStart(2, '0'), sbX + sbW * 0.77, sbY + 68);
+      const low3 = !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0, blinkRed = low3 && Math.sin(nowSec * 14) > 0;
+      ctx.fillStyle = (contest.suddenDeath || isClutchTime() || blinkRed) ? '#ef4444' : '#ffffff'; ctx.font = '900 22px system-ui';
       ctx.fillText(contest.suddenDeath ? 'SD' : `${Math.max(0, Math.ceil(contest.timeLeft))}s`, W * 0.5, sbY + 42);
-      ctx.fillStyle = isClutchTime() ? '#facc15' : '#cbd5e1'; ctx.font = '900 9px system-ui';
-      ctx.fillText(isClutchTime() ? '🔥 CLUTCH x2' : '3PT CONTEST', W * 0.5, sbY + 59);
-      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px system-ui';
-      ctx.fillText(is2P ? '2P LOCAL' : 'VS CPU', W * 0.5, sbY + 74);
-
+      ctx.fillStyle = isClutchTime() ? '#facc15' : '#cbd5e1'; ctx.font = '900 9px system-ui'; ctx.fillText(isClutchTime() ? '🔥 CLUTCH x2' : '3PT CONTEST', W * 0.5, sbY + 59);
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px system-ui'; ctx.fillText(is2P ? '2P LOCAL' : 'VS CPU', W * 0.5, sbY + 74);
       const barW = 72, barH = 7;
       ctx.fillStyle = '#0f172a'; ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 86, barW, barH);
-      ctx.fillStyle = contest.p1Streak >= 3 ? '#f97316' : '#facc15';
-      ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 86, barW * Math.min(1, contest.p1Streak / 3), barH);
+      ctx.fillStyle = contest.p1Streak >= 3 ? '#f97316' : '#facc15'; ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 86, barW * Math.min(1, contest.p1Streak / 3), barH);
       ctx.fillStyle = '#0f172a'; ctx.fillRect(sbX + sbW * 0.77 - barW / 2, sbY + 86, barW, barH);
-      ctx.fillStyle = contest.p2Streak >= 3 ? '#f97316' : '#38bdf8';
-      ctx.fillRect(sbX + sbW * 0.77 - barW / 2, sbY + 86, barW * Math.min(1, contest.p2Streak / 3), barH);
+      ctx.fillStyle = contest.p2Streak >= 3 ? '#f97316' : '#38bdf8'; ctx.fillRect(sbX + sbW * 0.77 - barW / 2, sbY + 86, barW * Math.min(1, contest.p2Streak / 3), barH);
       ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 8px system-ui';
       ctx.fillText(contest.p1Streak >= 3 ? '🔥 RACHA +1' : 'RACHA P1', sbX + sbW * 0.23, sbY + 106);
       ctx.fillText(contest.p2Streak >= 3 ? '🔥 RACHA +1' : 'RACHA P2', sbX + sbW * 0.77, sbY + 106);
@@ -1761,10 +1802,9 @@
       ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 12px system-ui'; ctx.fillText('ROMAREDA', sbX + sbW * 0.23, sbY + 22); ctx.fillText('SHARKS', sbX + sbW * 0.77, sbY + 22);
       ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui'; ctx.fillText(String(score.p1).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
       ctx.fillStyle = '#38bdf8'; ctx.fillText(String(score.p2).padStart(2, '0'), sbX + sbW * 0.77, sbY + 68);
-      const lowMatchTime = !overtime && matchTime <= 5 && matchTime > 0, blinkRed = lowMatchTime && Math.sin(nowSec * 14) > 0;
-      ctx.fillStyle = (overtime || blinkRed) ? '#ef4444' : '#ffffff'; ctx.font = '900 20px system-ui'; ctx.fillText(overtime ? 'OT' : formatClock(matchTime), W * 0.5, sbY + 40);
-      ctx.fillStyle = shotClock <= 4 ? '#ef4444' : '#fb923c'; ctx.font = '900 13px system-ui'; ctx.fillText(`SHOT ${Math.max(0, Math.ceil(shotClock))}`, W * 0.5, sbY + 57);
-      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 8px system-ui'; ctx.fillText('FIRST TO 19', W * 0.5, sbY + 70);
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 18px system-ui'; ctx.fillText(`${matchHalf}ª PARTE`, W * 0.5, sbY + 38);
+      ctx.fillStyle = shotClock <= 4 ? '#ef4444' : '#fb923c'; ctx.font = '900 13px system-ui'; ctx.fillText(`SHOT ${Math.max(0, Math.ceil(shotClock))}`, W * 0.5, sbY + 56);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 8px system-ui'; ctx.fillText(`A ${MATCH_TARGET} PTS (DESC. ${HALFTIME_TARGET})`, W * 0.5, sbY + 70);
       ctx.fillStyle = '#facc15'; ctx.font = '900 9px system-ui'; ctx.fillText(is2P ? '2P LOCAL' : STAGES[stageIdx].name, W * 0.5, sbY + 83);
       const barW = 72, barH = 8;
       ctx.fillStyle = '#0f172a'; ctx.fillRect(sbX + sbW * 0.23 - barW / 2, sbY + 90, barW, barH);
@@ -1785,16 +1825,14 @@
     if (gameType === '3pt' && mode === 'play') {
       drawBallRack(sbX + sbW * 0.20, bnY + bnH + 26, contest.p2ShotIdx);
       drawBallRack(sbX + sbW * 0.80, bnY + bnH + 26, contest.p1ShotIdx);
+    } else if (gameType === 'match' && mode === 'play') {
+      drawPowerupPocket(W * 0.5, bnY + bnH + 28);
     }
 
     drawHoopBack(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopBack(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
 
-    swishRings.forEach(r => {
-      ctx.save(); ctx.globalAlpha = Math.max(0, r.life);
-      ctx.strokeStyle = r.color; ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.arc(r.x, r.y + 12, 16 + (1 - r.life) * 34, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    });
+    swishRings.forEach(r => { ctx.save(); ctx.globalAlpha = Math.max(0, r.life); ctx.strokeStyle = r.color; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(r.x, r.y + 12, 16 + (1 - r.life) * 34, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
     boardFlashes.forEach(f => { ctx.save(); ctx.globalAlpha = Math.max(0, f.life); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(f.x, f.y, 10 + (1 - f.life) * 20, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); });
     dusts.forEach(d => { ctx.globalAlpha = Math.max(0, d.life * 1.4); ctx.fillStyle = 'rgba(241, 245, 249, 0.85)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1;
 
@@ -1806,27 +1844,24 @@
       ctx.restore();
     });
 
-    orbs.forEach(o => {
-      const pulse = 1 + Math.sin(nowSec * 6) * 0.09;
-      const color = o.type === 'freeze' ? '#38bdf8' : o.type === 'speed' ? '#facc15' : '#fb923c';
-      const label = o.type === 'freeze' ? 'CONGELA' : o.type === 'speed' ? 'TURBO' : 'FUEGO x3';
-      const icon = o.type === 'freeze' ? '❄️' : o.type === 'speed' ? '⚡' : '🔥';
-      ctx.save(); ctx.translate(o.x, o.y);
-      ctx.fillStyle = color; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.arc(0, 0, 32 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a'; ctx.stroke();
-      ctx.font = '22px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(icon, 0, 1);
-      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(-30, 24, 60, 16, 8); ctx.fill();
-      ctx.fillStyle = color; ctx.font = '900 9px system-ui'; ctx.fillText(label, 0, 32.5); ctx.restore();
-    });
-
     if (chargingP1 && ball.owner === p1) drawChargeUI(p1, rightHoopX(), chargeValP1, false, ball);
     if (chargingP2) {
       if (gameType === '3pt' && cpuBall.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, cpuBall);
       else if (gameType === 'match' && ball.owner === p2) drawChargeUI(p2, leftHoopX(), chargeValP2, true, ball);
     }
 
-    drawPlayer(p1, p1Sprites, '#ef4444', '33');
-    drawPlayer(p2, p2Sprites, '#06b6d4', '99');
+    drawPlayer(p1, p1Sprites, '#ef4444', '33', 'p1');
+    drawPlayer(p2, p2Sprites, '#06b6d4', '99', 'p2');
+
+    // Visible flying power-up projectiles!
+    projectiles.forEach(pr => {
+      ctx.save();
+      ctx.fillStyle = pr.color;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '20px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(pr.type === 'freeze' ? '❄️' : '⚡', pr.x, pr.y + 1);
+      ctx.restore();
+    });
 
     if (ball.owner && gameType === 'match') {
       const o = ball.owner, ay = o.y - o.h - 24 + Math.sin(nowSec * 9) * 4;
@@ -1834,7 +1869,7 @@
       ctx.beginPath(); ctx.moveTo(o.x, ay + 12); ctx.lineTo(o.x - 9, ay); ctx.lineTo(o.x + 9, ay); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
 
-    if (gameType === 'match' && mode === 'play' && !pendingBonus) {
+    if (gameType === 'match' && mode === 'play' && !pendingReset) {
       if (ball.owner === p1 && Math.abs(p1.x - rightHoopX()) < 235) drawDunkBadge(p1.x, p1.y - p1.h - 46);
       else if (is2P && ball.owner === p2 && Math.abs(p2.x - leftHoopX()) < 235) drawDunkBadge(p2.x, p2.y - p2.h - 46);
     }
@@ -1849,18 +1884,24 @@
 
     const ballHeight = Math.max(0, FLOOR_Y - ball.y), bsScale = Math.max(0.32, 1 - ballHeight / 340);
     ctx.fillStyle = `rgba(0,0,0,${0.32 * bsScale})`; ctx.beginPath(); ctx.ellipse(ball.x, FLOOR_Y + 4, ball.r * 1.2 * bsScale, 4.5 * bsScale, 0, 0, Math.PI * 2); ctx.fill();
-
     const isMoney = (gameType === '3pt' && contest.p1Money);
     const isHotBall = (p1.fire > 0 || (gameType === '3pt' && contest.p1Streak >= 3) || streak.p1 >= 3 || streak.p2 >= 3);
-    if (!ball.owner && ball.trail.length > 0) {
-      ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.3, 0, isMoney); });
-    }
+    if (!ball.owner && ball.trail.length > 0) ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.3, 0, isMoney); });
     drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney);
 
     drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
 
     particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); }); ctx.globalAlpha = 1;
+
+    // Big visual floating score numbers (+2, +3, ¡CONGELADO!, etc.)
+    floatTexts.forEach(ft => {
+      ctx.save(); ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = `900 ${ft.size}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a'; ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
 
     if (bannerTimer > 0) {
       ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
@@ -1870,13 +1911,8 @@
     }
     ctx.restore();
 
-    const urgentPulse = (mode === 'play') && (
-      (gameType === 'match' && !overtime && matchTime <= 5 && matchTime > 0) ||
-      (gameType === '3pt' && !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0)
-    );
-    if (urgentPulse) {
-      ctx.save(); ctx.strokeStyle = `rgba(239, 68, 68, ${0.22 + Math.abs(Math.sin(nowSec * 10)) * 0.32})`; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H); ctx.restore();
-    }
+    const urgentPulse = (mode === 'play') && (gameType === '3pt' && !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0);
+    if (urgentPulse) { ctx.save(); ctx.strokeStyle = `rgba(239, 68, 68, ${0.22 + Math.abs(Math.sin(nowSec * 10)) * 0.32})`; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H); ctx.restore(); }
   }
 
   function drawDunkBadge(x, y) {
@@ -1887,10 +1923,17 @@
     ctx.fillText('DUNK! ↑', x, y - 1 + bob); ctx.restore();
   }
 
-  function drawPlayer(p, spriteSet, color, num) {
+  function drawPlayer(p, spriteSet, color, num, sideKey) {
     const now = performance.now(), height = Math.max(0, FLOOR_Y - p.y), shScale = Math.max(0.42, 1 - height / 360);
     ctx.save();
     ctx.fillStyle = `rgba(0,0,0,${0.30 * shScale})`; ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 4, 32 * shScale, 8 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+
+    // End-of-game Winner celebration hop vs Loser slump!
+    let endHop = 0, endSquashY = 1, endTilt = 0;
+    if (mode === 'win' && winnerSide) {
+      if (winnerSide === sideKey) { endHop = Math.abs(Math.sin(now * 0.014)) * 26; }
+      else { endSquashY = 0.88; endTilt = p.facing * 0.12; }
+    }
 
     if (p.speed > 0 && Math.abs(p.vx) > 60) {
       ctx.save(); ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
@@ -1913,19 +1956,17 @@
     const runTilt = isRunning ? Math.sign(p.vx) * 0.06 : 0;
 
     let active = spriteSet.idle;
-    if (!p.grounded && spriteSet.jump.loaded) active = spriteSet.jump;
+    if ((!p.grounded || (mode === 'win' && winnerSide === sideKey && endHop > 8)) && spriteSet.jump.loaded) active = spriteSet.jump;
     else if (isRunning && spriteSet.run.loaded) active = (Math.floor(p.runPhase / 2.2) % 2 === 0) ? spriteSet.run : spriteSet.idle;
 
-    let sx = 1, sy = 1 + breath;
-    if (p.feintT > 0) {
-      const fake = Math.sin((p.feintT / 0.65) * Math.PI);
-      sx = 1 + fake * 0.12; sy = 1 - fake * 0.12;
-    } else if (!p.grounded) { sx = 0.94; sy = 1.06; }
+    let sx = 1, sy = (1 + breath) * endSquashY;
+    if (p.feintT > 0) { const fake = Math.sin((p.feintT / 0.65) * Math.PI); sx = 1 + fake * 0.12; sy = 1 - fake * 0.12; }
+    else if (!p.grounded) { sx = 0.94; sy = 1.06; }
     else if (p.landSquash > 0) { sx = 1 + p.landSquash * 0.16; sy = 1 - p.landSquash * 0.14; }
 
     ctx.save();
-    ctx.translate(p.x, p.y - p.h / 2 - runBob);
-    ctx.rotate(runTilt);
+    ctx.translate(p.x, p.y - p.h / 2 - runBob - endHop);
+    ctx.rotate(runTilt + endTilt);
     if (p.spin > 0) ctx.rotate((1 - p.spin) * Math.PI * 2 * p.facing);
     const dirFix = active.nativeDir || 1;
     ctx.scale(p.facing * dirFix * sx, sy);
@@ -1934,10 +1975,13 @@
     else { ctx.fillStyle = color; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-22, -16, 44, 58, 14); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -32, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.scale(p.facing * dirFix, 1); ctx.fillText(num, 0, 18); }
     ctx.restore();
 
-    if (p.stun > 0 && p.freeze <= 0) {
-      ctx.save(); ctx.font = '20px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('😵', p.x + Math.sin(now * 0.02) * 8, p.y - p.h - 14); ctx.restore();
+    if (mode === 'win' && winnerSide) {
+      ctx.save(); ctx.font = '24px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(winnerSide === sideKey ? '🏆' : '😞', p.x, p.y - p.h - endHop - 16);
+      ctx.restore();
     }
+
+    if (p.stun > 0 && p.freeze <= 0) { ctx.save(); ctx.font = '20px system-ui'; ctx.textAlign = 'center'; ctx.fillText('😵', p.x + Math.sin(now * 0.02) * 8, p.y - p.h - 14); ctx.restore(); }
 
     if (p.freeze > 0) {
       ctx.save(); ctx.fillStyle = 'rgba(56, 189, 248, 0.42)'; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4;
@@ -1951,8 +1995,8 @@
 
     let stIcon = '', stPct = 0, stCol = '#fff';
     if (p.freeze > 0) { stIcon = '❄️'; stPct = p.freeze / 5; stCol = '#38bdf8'; }
-    else if (p.fire > 0) { stIcon = '🔥'; stPct = p.fire / 6; stCol = '#fb923c'; }
-    else if (p.speed > 0) { stIcon = '⚡'; stPct = p.speed / 6; stCol = '#facc15'; }
+    else if (p.fire > 0) { stIcon = '🔥'; stPct = p.fire / 6.5; stCol = '#fb923c'; }
+    else if (p.speed > 0) { stIcon = '⚡'; stPct = p.speed / 6.5; stCol = '#facc15'; }
     if (stPct > 0) {
       const bw = 54, bh = 7, bx = p.x - bw / 2, by = FLOOR_Y + 12;
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
