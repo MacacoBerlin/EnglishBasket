@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v33</title>
+  <title>Hoops Quest: World League v34</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v33</div>
+      <div class="title">HOOPS QUEST v34</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -528,6 +528,10 @@
     cross: () => { tone(420, 0.08, 'triangle', 0.16, 860); playNoise(0.12, 1600, 1.4, 0.14); },
     pass: () => { tone(520, 0.09, 'triangle', 0.15, 760); playNoise(0.08, 1200, 1.5, 0.1); },
     lob: () => { tone(360, 0.18, 'sine', 0.14, 720); playNoise(0.12, 1100, 1.1, 0.09); },
+    crowdRoar: (big = false) => {
+      playNoise(big ? 0.65 : 0.42, big ? 1350 : 1050, 0.75, big ? 0.24 : 0.16);
+      tone(big ? 520 : 420, 0.18, 'triangle', big ? 0.11 : 0.07, big ? 780 : 540);
+    },
     frostChime: () => { tone(1240, 0.22, 'sine', 0.14, 1760); setTimeout(() => tone(1560, 0.18, 'triangle', 0.09, 2040), 75); playNoise(0.18, 4200, 2.5, 0.08); },
     infernoRoar: () => { tone(85, 0.32, 'sawtooth', 0.22, 36); playNoise(0.26, 950, 0.9, 0.22); },
     thunderSlomo: () => { tone(920, 0.18, 'triangle', 0.15, 220); playNoise(0.12, 2600, 1.8, 0.12); },
@@ -684,7 +688,7 @@
   let shotMode = 'normal', shotModeTeam = null, shotOwnerPlayer = null, slomoTimer = 0, slomoScale = 1.0;
   let hoopTintL = null, hoopTintR = null, hoopTintTimerL = 0, hoopTintTimerR = 0;
   let dayProgress = 0; // 0 = day -> 1 = night progressively across the match
-  let ballSnowTimer = 0, celebrate67Timer = 0;
+  let ballSnowTimer = 0, celebrate67Timer = 0, lastShotSlomo = false;
   const snowFlakes = [];
 
   // Player objects (p1 & p2 always used; p1b & p2b used in 2v2 Co-op!)
@@ -893,7 +897,7 @@
       shotMode = 'freeze'; shotModeTeam = actor.team; ballSnowTimer = 1.6;
       sfx.frostChime();
       spawnFloatText(actor.x, actor.y - 102, '❄️ FROST LOB!', '#7dd3fc', 28);
-      return { flightBoost: 0.34, extraArc: 225 };
+      return { flightBoost: 0.45, extraArc: 310 };
     }
     if (actor.fire > 0) {
       shotMode = 'fire'; shotModeTeam = actor.team;
@@ -973,6 +977,7 @@
       ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
     } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
+    lastShotSlomo = (gameType === 'match' && (score.p1 + lastShotValue >= MATCH_TARGET || (score.p1 >= MATCH_POINT_AT && buzzerShot)));
     const sigFx = activateShotMode(p1, false);
     const flightT = Math.max(0.45, params.flightT + sigFx.flightBoost);
     p1.pickupCd = 0.72;
@@ -1040,6 +1045,7 @@
       ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
     } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
+    lastShotSlomo = (gameType === 'match' && actor.team === 'p1' && (score.p1 + lastShotValue >= MATCH_TARGET || (score.p1 >= MATCH_POINT_AT && buzzerShot)));
     const sigFx2 = activateShotMode(actor, !is2v2);
     const flightT = Math.max(0.45, params.flightT + sigFx2.flightBoost);
     actor.pickupCd = 0.72;
@@ -1206,7 +1212,7 @@
     p1b.x = W * 0.36; p1b.y = FLOOR_Y; p1b.vx = 0; p1b.vy = 0; p1b.freeze = 0; p1b.stun = 0; p1b.pickupCd = 0; p1b.stealCd = 0; p1b.crossCd = 0; p1b.shootCd = 0.8; p1b.dunkTilt = 0; p1b.landSquash = 0; p1b.celebrate = 0; p1b.facing = 1;
     p2.x = W * 0.76; p2.y = FLOOR_Y; p2.vx = 0; p2.vy = 0; p2.freeze = 0; p2.stun = 0; p2.pickupCd = 0; p2.stealCd = 0; p2.crossCd = 0; p2.shootCd = 0.8; p2.dunkTilt = 0; p2.landSquash = 0; p2.celebrate = 0; p2.facing = -1;
     p2b.x = W * 0.64; p2b.y = FLOOR_Y; p2b.vx = 0; p2b.vy = 0; p2b.freeze = 0; p2b.stun = 0; p2b.pickupCd = 0; p2b.stealCd = 0; p2b.crossCd = 0; p2b.shootCd = 1.0; p2b.dunkTilt = 0; p2b.landSquash = 0; p2b.celebrate = 0; p2b.facing = -1;
-    activeDunk = null; buzzerShot = false; alleyOopTarget = null; alleyOopTimer = 0;
+    activeDunk = null; buzzerShot = false; lastShotSlomo = false; alleyOopTarget = null; alleyOopTimer = 0;
     if (nextPossession === 'p1') { ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p1; }
     else if (nextPossession === 'p2') { ball.owner = p2; ball.x = p2.x - 28; ball.y = p2.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p2; }
     else { ball.x = W * 0.5; ball.y = FLOOR_Y - 130; ball.vx = 0; ball.vy = -120; ball.owner = null; lastOwner = null; }
@@ -1268,7 +1274,7 @@
     const finishItem = (ok) => {
       if (gameType === 'match') { matchStats.engTotal += 1; if (ok) matchStats.engRight += 1; }
       if (ok) {
-        sfx.swish(); coins += 10; document.getElementById('coinDisplay').textContent = '● ' + coins;
+        sfx.swish(); sfx.crowdRoar(false); coins += 10; document.getElementById('coinDisplay').textContent = '● ' + coins;
         if (vocabStats[currentVocab.ans]) vocabStats[currentVocab.ans].streak += 1;
         if (q.kind === '3pt') { contest.preQuizCorrect += 1; contest.timeLeft += 4; }
         else { const bag = q.who === 'p1' ? p1Powerups : p2Powerups; if (bag.length < 3) bag.push(randomPowerup()); updatePowerupButtons(); }
@@ -1485,7 +1491,7 @@
         ball.owner = null; ball.x = w.x + (d.team === 'p1' ? 22 : -22); ball.y = w.y - w.h - 10;
       } else {
         if (!d.slammed) {
-          d.slammed = true; hitstopTimer = 0.12; shake = d.isOop ? 19 : 15; sfx.dunkImpact();
+          d.slammed = true; hitstopTimer = 0.12; shake = d.isOop ? 19 : 15; sfx.dunkImpact(); sfx.crowdRoar(true);
           shockwaves.push({ x: d.hoopX, y: d.hoopY + 6, life: 1 });
           if (d.team === 'p1') { rimBounceR = 1.45; netSwingR = 1.6;
             if (d.modeTag === 'freeze') { hoopTintR = '#38bdf8'; hoopTintTimerR = 1.8; spawnSnowBurst(d.hoopX, d.hoopY, 38); sfx.frostChime(); }
@@ -1575,7 +1581,7 @@
           contest.p2Score += pts; netSwingL = 1; rimBounceL = 0.85; cheerR = 1;
           if (contest.p2Streak >= 2) fireNetL = 1.6;
           spawnFloatText(lhx, hy - 36, `+${pts}`, '#38bdf8', 38);
-          if (cpuBall.quality === 'green') { swishRings.push({ x: lhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); } else sfx.swish();
+          if (cpuBall.quality === 'green') { swishRings.push({ x: lhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); sfx.crowdRoar(true); } else sfx.swish(); sfx.crowdRoar(false);
           spawnConfetti(lhx, hy, cpuBall.isMoney ? ['#facc15', '#38bdf8'] : ['#38bdf8', '#ffffff']);
         }
         if (cpuBall.y + cpuBall.r > FLOOR_Y) cpuBall.active = false;
@@ -1670,9 +1676,10 @@
         for (let k = 0; k < 2; k++) particles.push({ x: ball.x + (Math.random() - 0.5) * 26, y: ball.y + (Math.random() - 0.5) * 22, vx: (Math.random() - 0.5) * 70, vy: -80 - Math.random() * 90, size: 7 + Math.random() * 5, color: Math.random() < 0.5 ? '#fef08a' : '#ef4444', life: 0.42 });
       } else if (activeBallFx === 'speed') {
         particles.push({ x: ball.x + (Math.random() - 0.5) * 28, y: ball.y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, size: 5 + Math.random() * 4, color: Math.random() < 0.5 ? '#facc15' : '#38bdf8', life: 0.25 });
-        if (slomoTimer <= 0 && Math.abs(ball.x - rightHoopX()) < 175 && ball.y < hoopY() + 36 && ball.vy > 0) slomoTimer = 0.78;
+        const distToAnyHoop = Math.min(Math.abs(ball.x - rightHoopX()), Math.abs(ball.x - leftHoopX()));
+        if (slomoTimer <= 0 && ((activeBallFx === 'speed') || lastShotSlomo) && distToAnyHoop < 210 && ball.y < hoopY() + 40 && ball.vy > 0) slomoTimer = lastShotSlomo ? 1.05 : 0.78;
       }
-      const grav = alleyOopTarget ? 980 : 1100;
+      const grav = alleyOopTarget ? 980 : (activeBallFx === 'freeze' ? 690 : 1100);
       if (shotMode === 'speed' && slomoTimer <= 0 && Math.abs(ball.x - rightHoopX()) < 135 && ball.y < hoopY() + 30 && ball.vy > 0) { slomoTimer = 0.72; }
       ball.vy += grav * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
       if (ball.y + ball.r > FLOOR_Y) {
@@ -1728,7 +1735,7 @@
             cheerL = 1; shake = 9; netSwingR = 1; rimBounceR = 0.9;
             if (contest.p1Streak >= 2) fireNetR = 1.6;
             spawnFloatText(rhx, hy - 36, `+${pts}`, ball.shotQuality === 'green' ? '#22c55e' : (contest.p1Money ? '#facc15' : '#fb923c'), 48);
-            if (ball.shotQuality === 'green') { swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); showBanner('¡LIMPIA!'); } else sfx.swish();
+            if (ball.shotQuality === 'green') { swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); sfx.swishClean(); sfx.crowdRoar(true); showBanner('¡LIMPIA!'); } else sfx.swish(); sfx.crowdRoar(false);
             spawnConfetti(rhx, hy, contest.p1Money ? ['#facc15', '#ffffff', '#fb923c'] : ['#22c55e', '#facc15', '#ffffff']);
           }
         } else if (gameType === 'match') {
@@ -1736,7 +1743,7 @@
           score.p1 += pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1;
           if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1;
           p1.celebrate = 1; cheerL = 1; nextPossession = 'p2';
-          if (ball.shotQuality === 'green') { sfx.swishClean(); swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); } else sfx.swish();
+          if (ball.shotQuality === 'green') { sfx.swishClean(); sfx.crowdRoar(true); swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); } else sfx.swish(); sfx.crowdRoar(false);
           shake = buzzerShot ? 13 : 9; netSwingR = 1; rimBounceR = Math.max(rimBounceR, 0.85);
           if (shotMode === 'freeze') { hoopTintL = null; hoopTintR = '#38bdf8'; hoopTintTimerR = 1.6; spawnSnowBurst(rhx, hy, 34); sfx.frostChime(); }
           else if (shotMode === 'fire' || p1.fire > 0 || streak.p1 >= 2 || buzzerShot) { hoopTintR = '#f97316'; hoopTintTimerR = 1.8; fireNetR = 2.8; sfx.infernoRoar(); }
@@ -1753,7 +1760,7 @@
         score.p2 += pts; streak.p2 += 1; streak.p1 = 0; matchStats.p2Made += 1;
         if (streak.p2 > matchStats.p2Best) matchStats.p2Best = streak.p2;
         p2.celebrate = 1; cheerR = 1; nextPossession = 'p1';
-        if (ball.shotQuality === 'green') { sfx.swishClean(); swishRings.push({ x: lhx, y: hy, life: 1, color: '#38bdf8' }); } else sfx.swish();
+        if (ball.shotQuality === 'green') { sfx.swishClean(); sfx.crowdRoar(true); swishRings.push({ x: lhx, y: hy, life: 1, color: '#38bdf8' }); } else sfx.swish(); sfx.crowdRoar(false);
         shake = 7; netSwingL = 1; rimBounceL = Math.max(rimBounceL, 0.85);
         if (p2.fire > 0 || streak.p2 >= 2) fireNetL = 2.0;
         spawnFloatText(lhx, hy - 36, pts === 3 ? '+3 🔥' : '+2', '#38bdf8', 56);
@@ -1984,7 +1991,22 @@
 
     ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, FLOOR_Y - 16, W, 16);
     ctx.fillStyle = '#64748b'; ctx.fillRect(0, FLOOR_Y - 4, W, 4);
-    drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
+    const crowdColors = ['#ef4444', '#facc15', '#38bdf8', '#22c55e', '#f97316', '#a855f7'];
+    for (let i = 0; i < 7; i++) {
+      const fx = W * (0.07 + i * 0.052);
+      const hop = cheerL > 0 ? Math.abs(Math.sin(nowSec * 18 + i)) * 14 * cheerL : 0;
+      ctx.fillStyle = crowdColors[i % crowdColors.length]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(fx, FLOOR_Y - 28 - hop, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillRect(fx - 6, FLOOR_Y - 20 - hop, 12, 12);
+    }
+    for (let i = 0; i < 7; i++) {
+      const fx = W * (0.58 + i * 0.052);
+      const hop = cheerR > 0 ? Math.abs(Math.sin(nowSec * 18 + i)) * 14 * cheerR : 0;
+      ctx.fillStyle = crowdColors[(i + 2) % crowdColors.length]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(fx, FLOOR_Y - 28 - hop, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillRect(fx - 6, FLOOR_Y - 20 - hop, 12, 12);
+    }
+        drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
     drawSidelineBuddy(W * 0.80, coachSprites.p2, '#06b6d4', cheerR);
 
     ctx.fillStyle = matchPt ? '#334155' : '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
@@ -2256,7 +2278,7 @@
 
     ctx.save();
     ctx.translate(p.x, p.y - (p.h * scale) / 2 - runBob - endHop);
-    const celeb67Tilt = (mode === 'win' && winnerSide === sideKey && celebrate67Timer > 0) ? Math.sin(now * 0.015) * 0.16 : 0;
+    const celeb67Tilt = (mode === 'win' && winnerSide === sideKey) ? Math.sin(now * 0.016) * 0.12 : ((mode === 'win' && winnerSide && winnerSide !== sideKey) ? -p.facing * 0.18 : 0);
     ctx.rotate(runTilt + endTilt + celeb67Tilt + (p.dunkTilt || 0));
     const dirFix = active.nativeDir || 1;
     ctx.scale(p.facing * dirFix * sx, sy);
@@ -2273,21 +2295,21 @@
 
     if (mode === 'win' && winnerSide) {
       ctx.save(); ctx.textAlign = 'center';
-      if (winnerSide === sideKey && celebrate67Timer > 0) {
-        const phase = now * 0.015;
-        const sway = Math.sin(phase) * 0.22;
-        const leftHandY = p.y - (p.h * scale) * 0.65 + Math.sin(phase) * 24;
-        const rightHandY = p.y - (p.h * scale) * 0.65 - Math.sin(phase) * 24;
-        ctx.save(); ctx.rotate(sway);
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(p.x - 24 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 42 * scale, leftHandY); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(p.x + 24 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 42 * scale, rightHandY); ctx.stroke();
-        ctx.font = '26px system-ui';
-        ctx.fillText('✋', p.x - 42 * scale, leftHandY);
-        ctx.fillText('✋', p.x + 42 * scale, rightHandY);
-        ctx.restore();
+      if (winnerSide === sideKey) {
+        const phase = now * 0.016;
+        const leftHandY = p.y - (p.h * scale) * 0.72 + Math.sin(phase) * 22;
+        const rightHandY = p.y - (p.h * scale) * 0.72 - Math.sin(phase) * 22;
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x - 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 38 * scale, leftHandY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.x + 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 38 * scale, rightHandY); ctx.stroke();
+        ctx.font = '24px system-ui'; ctx.fillText('🙌', p.x, p.y - p.h * scale - endHop - 22);
       } else {
-        ctx.font = '26px system-ui'; ctx.fillText(winnerSide === sideKey ? '🏆' : '😞', p.x, p.y - p.h * scale - endHop - 18);
+        // Loser 'L' gesture on forehead!
+        const lx = p.x + p.facing * 18 * scale;
+        const ly = p.y - (p.h * scale) * 0.86;
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(lx, ly - 18); ctx.lineTo(lx, ly + 4); ctx.lineTo(lx + 14 * p.facing, ly + 4); ctx.stroke();
+        ctx.font = '22px system-ui'; ctx.fillText('😞', p.x, p.y - p.h * scale - endHop - 26);
       }
       ctx.restore();
     }
