@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v30</title>
+  <title>Hoops Quest: World League v31</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v30</div>
+      <div class="title">HOOPS QUEST v31</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -528,6 +528,9 @@
     cross: () => { tone(420, 0.08, 'triangle', 0.16, 860); playNoise(0.12, 1600, 1.4, 0.14); },
     pass: () => { tone(520, 0.09, 'triangle', 0.15, 760); playNoise(0.08, 1200, 1.5, 0.1); },
     lob: () => { tone(360, 0.18, 'sine', 0.14, 720); playNoise(0.12, 1100, 1.1, 0.09); },
+    frostChime: () => { tone(1240, 0.22, 'sine', 0.14, 1760); setTimeout(() => tone(1560, 0.18, 'triangle', 0.09, 2040), 75); playNoise(0.18, 4200, 2.5, 0.08); },
+    infernoRoar: () => { tone(85, 0.32, 'sawtooth', 0.22, 36); playNoise(0.26, 950, 0.9, 0.22); },
+    thunderSlomo: () => { tone(920, 0.18, 'triangle', 0.15, 220); playNoise(0.12, 2600, 1.8, 0.12); }
     swish: () => { playNoise(0.22, 2600, 1.4, 0.18); tone(620, 0.12, 'triangle', 0.07, 940); },
     swishClean: () => { playNoise(0.28, 3400, 2.0, 0.24); tone(880, 0.16, 'triangle', 0.1, 1320); setTimeout(() => tone(1040, 0.1, 'sine', 0.06), 70); },
     dunkImpact: () => {
@@ -678,6 +681,9 @@
   let currentVocab = null, lastShotValue = 2, lastShooter = null, lastShooterTeam = 'p1', pendingReset = null, nextPossession = null;
   let lastTickSec = -1, activeDunk = null;
   let buzzerShot = false, alleyOopTarget = null, alleyOopTimer = 0;
+  let shotMode = 'normal', shotModeTeam = null, slomoTimer = 0, slomoScale = 1.0;
+  let hoopTintL = null, hoopTintR = null, hoopTintTimerL = 0, hoopTintTimerR = 0;
+  const snowFlakes = [];
 
   // Player objects (p1 & p2 always used; p1b & p2b used in 2v2 Co-op!)
   const PLAYER_W = 70, PLAYER_H = 106;
@@ -864,6 +870,42 @@
     spawnConfetti(who.x, who.y - 45, ['#c084fc', '#38bdf8', '#facc15']);
   }
 
+
+  function spawnSnowBurst(hx, hy, count = 28) {
+    for (let i = 0; i < count; i++) {
+      snowFlakes.push({
+        x: hx + (Math.random() - 0.5) * 140,
+        y: hy - 35 - Math.random() * 55,
+        vx: (Math.random() - 0.5) * 45,
+        vy: 35 + Math.random() * 65,
+        r: 2.5 + Math.random() * 3.5,
+        life: 1.1 + Math.random() * 0.7
+      });
+    }
+  }
+  function activateShotMode(actor, isLeftTarget) {
+    if (actor.freeze > 0) {
+      shotMode = 'freeze'; shotModeTeam = actor.team;
+      sfx.frostChime();
+      spawnFloatText(actor.x, actor.y - 102, '❄️ FROST LOB!', '#7dd3fc', 28);
+      return { flightBoost: 0.26, extraArc: 155 };
+    }
+    if (actor.fire > 0) {
+      shotMode = 'fire'; shotModeTeam = actor.team;
+      sfx.infernoRoar();
+      spawnFloatText(actor.x, actor.y - 102, '🔥 INFERNO!', '#fb923c', 28);
+      return { flightBoost: -0.08, extraArc: 10 };
+    }
+    if (actor.speed > 0) {
+      shotMode = 'speed'; shotModeTeam = actor.team;
+      sfx.thunderSlomo();
+      spawnFloatText(actor.x, actor.y - 102, '⚡ SLOW-MO!', '#facc15', 28);
+      return { flightBoost: 0.14, extraArc: 55 };
+    }
+    shotMode = 'normal'; shotModeTeam = actor.team;
+    return { flightBoost: 0, extraArc: 0 };
+  }
+
   function performDunk(who, targetHoopX, pts, isOop = false) {
     if (activeDunk) return;
     chargingP1 = false; chargingP2 = false;
@@ -873,7 +915,10 @@
     who.grounded = false; who.pickupCd = 1.2;
     lastShooter = who; lastShooterTeam = team; lastShotValue = pts;
     if (gameType === 'match') { if (team === 'p1') matchStats.p1Att += 1; else matchStats.p2Att += 1; }
-    activeDunk = { who, team, startX: who.x, startY: who.y, hoopX: targetHoopX, hoopY: hoopY(), t: 0, dur: isOop ? 0.32 : 0.42, hangT: 0.30, slammed: false, pts, isOop };
+    const modeTag = who.freeze > 0 ? 'freeze' : (who.fire > 0 ? 'fire' : (who.speed > 0 ? 'speed' : 'normal'));
+    shotMode = modeTag; shotModeTeam = team;
+    if (modeTag === 'speed') slomoTimer = 0.65;
+    activeDunk = { who, team, startX: who.x, startY: who.y, hoopX: targetHoopX, hoopY: hoopY(), t: 0, dur: isOop ? 0.32 : 0.42, hangT: 0.30, slammed: false, pts, isOop, modeTag };
     sfx.jump(); spawnDust(who.x, FLOOR_Y, 8);
   }
 
@@ -923,10 +968,11 @@
       ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
     } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
-    const flightT = params.flightT;
+    const sigFx = activateShotMode(p1, false);
+    const flightT = Math.max(0.45, params.flightT + sigFx.flightBoost);
     p1.pickupCd = 0.72;
     if (p1.grounded) { p1.vy = -440; p1.grounded = false; spawnDust(p1.x, FLOOR_Y, 4); }
-    ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
+    ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - sigFx.extraArc - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
     sfx.jump();
     if (isGreen) spawnConfetti(ball.x, ball.y, ['#22c55e', '#facc15', '#ffffff']);
     else if (ball.shotQuality === 'red') { sfx.miss(); if (gameType !== '3pt') spawnFloatText(p1.x, p1.y - 98, ball.missType, '#ef4444', 28); }
@@ -989,10 +1035,11 @@
       ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
     } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
-    const flightT = params.flightT;
+    const sigFx2 = activateShotMode(actor, !is2v2);
+    const flightT = Math.max(0.45, params.flightT + sigFx2.flightBoost);
     actor.pickupCd = 0.72;
     if (actor.grounded) { actor.vy = -440; actor.grounded = false; spawnDust(actor.x, FLOOR_Y, 4); }
-    ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
+    ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - sigFx2.extraArc - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
     sfx.jump();
     if (ball.shotQuality === 'red') spawnFloatText(actor.x, actor.y - 98, ball.missType, '#ef4444', 28);
   }
@@ -1380,7 +1427,9 @@
     clouds.forEach(c => { c.x += c.spd * rawDt; if (c.x > 1.15) c.x = -0.15; });
     birds.forEach(b => { b.x += b.spd * rawDt; if (b.x > 1.1) b.x = -0.1; });
     if (hitstopTimer > 0) { hitstopTimer -= rawDt; draw(); requestAnimationFrame(loop); return; }
-    if (mode === 'play') update(rawDt, rawDt);
+    if (slomoTimer > 0) { slomoTimer = Math.max(0, slomoTimer - rawDt); slomoScale = 0.36; }
+    else slomoScale = 1.0;
+    if (mode === 'play') update(rawDt * slomoScale, rawDt);
     if (mode === 'win') {
       if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - rawDt);
       if (winModalTimer > 0) { winModalTimer -= rawDt; if (winModalTimer <= 0) document.getElementById('winOverlay').classList.remove('hidden'); }
@@ -1388,6 +1437,7 @@
     }
     for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx * rawDt; pt.y += pt.vy * rawDt; pt.vy += 450 * rawDt; pt.life -= rawDt; if (pt.life <= 0) particles.splice(i, 1); }
     for (let i = shockwaves.length - 1; i >= 0; i--) { shockwaves[i].life -= rawDt * 2.4; if (shockwaves[i].life <= 0) shockwaves.splice(i, 1); }
+    for (let i = snowFlakes.length - 1; i >= 0; i--) { const sf = snowFlakes[i]; sf.x += sf.vx * rawDt; sf.y += sf.vy * rawDt; sf.life -= rawDt; if (sf.life <= 0) snowFlakes.splice(i, 1); }
     draw(); requestAnimationFrame(loop);
   }
 
@@ -1399,6 +1449,8 @@
     if (netSwingR > 0) netSwingR = Math.max(0, netSwingR - rawDt * 3.0);
     if (rimBounceL > 0) rimBounceL = Math.max(0, rimBounceL - rawDt * 4.2);
     if (rimBounceR > 0) rimBounceR = Math.max(0, rimBounceR - rawDt * 4.2);
+    if (hoopTintTimerL > 0) { hoopTintTimerL = Math.max(0, hoopTintTimerL - rawDt); if (hoopTintTimerL === 0) hoopTintL = null; }
+    if (hoopTintTimerR > 0) { hoopTintTimerR = Math.max(0, hoopTintTimerR - rawDt); if (hoopTintTimerR === 0) hoopTintR = null; }
     if (fireNetL > 0) { fireNetL = Math.max(0, fireNetL - rawDt); if (Math.random() < 0.6) particles.push({ x: leftHoopX() + (Math.random() - 0.5) * 32, y: hoopY() + 18, vx: (Math.random() - 0.5) * 30, vy: -70 - Math.random() * 60, size: 6, color: Math.random() < 0.5 ? '#fef08a' : '#fb923c', life: 0.35 }); }
     if (fireNetR > 0) { fireNetR = Math.max(0, fireNetR - rawDt); if (Math.random() < 0.6) particles.push({ x: rightHoopX() + (Math.random() - 0.5) * 32, y: hoopY() + 18, vx: (Math.random() - 0.5) * 30, vy: -70 - Math.random() * 60, size: 6, color: Math.random() < 0.5 ? '#fef08a' : '#fb923c', life: 0.35 }); }
     if (cheerL > 0) cheerL = Math.max(0, cheerL - rawDt * 1.1);
@@ -1425,7 +1477,10 @@
         if (!d.slammed) {
           d.slammed = true; hitstopTimer = 0.12; shake = d.isOop ? 19 : 15; sfx.dunkImpact();
           shockwaves.push({ x: d.hoopX, y: d.hoopY + 6, life: 1 });
-          if (d.team === 'p1') { rimBounceR = 1.45; netSwingR = 1.6; if (w.fire > 0 || streak.p1 >= 1 || d.isOop) fireNetR = 2.0; score.p1 += d.pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1; if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1; cheerL = 1; nextPossession = 'p2'; }
+          if (d.team === 'p1') { rimBounceR = 1.45; netSwingR = 1.6;
+            if (d.modeTag === 'freeze') { hoopTintR = '#38bdf8'; hoopTintTimerR = 1.8; spawnSnowBurst(d.hoopX, d.hoopY, 38); sfx.frostChime(); }
+            else if (d.modeTag === 'fire' || w.fire > 0 || streak.p1 >= 1 || d.isOop) { hoopTintR = '#f97316'; hoopTintTimerR = 2.0; fireNetR = 2.8; }
+            else if (d.modeTag === 'speed') { hoopTintR = '#facc15'; hoopTintTimerR = 1.6; } score.p1 += d.pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1; if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1; cheerL = 1; nextPossession = 'p2'; }
           else { rimBounceL = 1.45; netSwingL = 1.6; if (w.fire > 0 || streak.p2 >= 1) fireNetL = 2.0; score.p2 += d.pts; streak.p2 += 1; streak.p1 = 0; matchStats.p2Made += 1; if (streak.p2 > matchStats.p2Best) matchStats.p2Best = streak.p2; cheerR = 1; nextPossession = 'p1'; }
           ball.x = d.hoopX; ball.y = d.hoopY + 12; ball.vx = 0; ball.vy = 520;
           spawnConfetti(d.hoopX, d.hoopY, d.isOop ? ['#facc15', '#38bdf8', '#ef4444', '#fff'] : ['#facc15', '#ef4444', '#fff']);
@@ -1599,6 +1654,7 @@
     } else {
       ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot }); if (ball.trail.length > 6) ball.trail.shift();
       const grav = alleyOopTarget ? 980 : 1100;
+      if (shotMode === 'speed' && slomoTimer <= 0 && Math.abs(ball.x - rightHoopX()) < 135 && ball.y < hoopY() + 30 && ball.vy > 0) { slomoTimer = 0.72; }
       ball.vy += grav * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
       if (ball.y + ball.r > FLOOR_Y) {
         ball.y = FLOOR_Y - ball.r;
@@ -1663,7 +1719,10 @@
           p1.celebrate = 1; cheerL = 1; nextPossession = 'p2';
           if (ball.shotQuality === 'green') { sfx.swishClean(); swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); } else sfx.swish();
           shake = buzzerShot ? 13 : 9; netSwingR = 1; rimBounceR = Math.max(rimBounceR, 0.85);
-          if (p1.fire > 0 || streak.p1 >= 2 || buzzerShot) fireNetR = 2.0;
+          if (shotMode === 'freeze') { hoopTintL = null; hoopTintR = '#38bdf8'; hoopTintTimerR = 1.6; spawnSnowBurst(rhx, hy, 34); sfx.frostChime(); }
+          else if (shotMode === 'fire' || p1.fire > 0 || streak.p1 >= 2 || buzzerShot) { hoopTintR = '#f97316'; hoopTintTimerR = 1.8; fireNetR = 2.8; sfx.infernoRoar(); }
+          else if (shotMode === 'speed') { hoopTintR = '#facc15'; hoopTintTimerR = 1.5; }
+          shotMode = 'normal';
           spawnFloatText(rhx, hy - 36, buzzerShot ? `BOCINA +${pts}!` : (pts === 3 ? '+3 🔥' : '+2'), buzzerShot ? '#facc15' : (ball.shotQuality === 'green' ? '#22c55e' : '#facc15'), 56);
           spawnConfetti(rhx, hy, ['#facc15', '#ef4444', '#ffffff']);
           showBanner(buzzerShot ? '🚨 ¡CANASTA SOBRE LA BOCINA!' : (score.p1 >= MATCH_POINT_AT ? '¡A UN TIRO!' : (streak.p1 >= 2 ? '🔥 ¡EN RACHA!' : (pts === 3 ? '¡TRIPLE! +3' : 'CANASTA! +2'))));
@@ -2068,6 +2127,9 @@
 
     drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
+    if (hoopTintL) { ctx.save(); ctx.strokeStyle = hoopTintL; ctx.lineWidth = 6; ctx.globalAlpha = Math.min(0.85, hoopTintTimerL * 0.6); ctx.beginPath(); ctx.ellipse(leftHoopX(), hoopY(), 30, 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    if (hoopTintR) { ctx.save(); ctx.strokeStyle = hoopTintR; ctx.lineWidth = 6; ctx.globalAlpha = Math.min(0.85, hoopTintTimerR * 0.6); ctx.beginPath(); ctx.ellipse(rightHoopX(), hoopY(), 30, 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    snowFlakes.forEach(sf => { ctx.save(); ctx.globalAlpha = Math.min(1, sf.life); ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
 
     particles.forEach(pt => { ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.color; ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size); }); ctx.globalAlpha = 1;
 
@@ -2079,6 +2141,7 @@
       ctx.restore();
     });
 
+    if (slomoTimer > 0) { ctx.save(); ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(W * 0.5 - 64, 10, 128, 24, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#facc15'; ctx.font = '900 11px system-ui'; ctx.textAlign = 'center'; ctx.fillText('⚡ SLOW-MO', W * 0.5, 25); ctx.restore(); }
     if (bannerTimer > 0) {
       ctx.font = '900 28px system-ui'; ctx.textAlign = 'center';
       const by = gameType === '3pt' ? bnY + bnH + 68 : bnY + 72;
