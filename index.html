@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v29</title>
+  <title>Hoops Quest: World League v30</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v29</div>
+      <div class="title">HOOPS QUEST v30</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -479,7 +479,7 @@
   };
   const coachSprites = { p1: loadSprite('assets/coach_p1.png'), p2: loadSprite('assets/coach_p2.png') };
 
-  // --- Audio ---
+  // --- Differentiated Audio ---
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
   function initAudio() {
     try {
@@ -522,21 +522,23 @@
   }
   const sfx = {
     bounce: () => { tone(165, 0.09, 'sine', 0.18, 68); playNoise(0.04, 420, 1.2, 0.06); },
-    board: () => { tone(110, 0.08, 'triangle', 0.18, 55); playNoise(0.05, 650, 1.8, 0.08); },
-    clank: () => { tone(440, 0.07, 'square', 0.09, 260); playNoise(0.05, 1900, 3.0, 0.07); },
+    board: () => { tone(95, 0.09, 'triangle', 0.22, 46); playNoise(0.06, 520, 1.9, 0.12); },
+    clank: () => { tone(520, 0.08, 'square', 0.11, 210); tone(310, 0.11, 'sawtooth', 0.07, 160); playNoise(0.06, 2100, 3.2, 0.09); },
     jump: () => tone(240, 0.11, 'sine', 0.09, 340),
     cross: () => { tone(420, 0.08, 'triangle', 0.16, 860); playNoise(0.12, 1600, 1.4, 0.14); },
     pass: () => { tone(520, 0.09, 'triangle', 0.15, 760); playNoise(0.08, 1200, 1.5, 0.1); },
+    lob: () => { tone(360, 0.18, 'sine', 0.14, 720); playNoise(0.12, 1100, 1.1, 0.09); },
     swish: () => { playNoise(0.22, 2600, 1.4, 0.18); tone(620, 0.12, 'triangle', 0.07, 940); },
-    swishClean: () => { playNoise(0.26, 3200, 1.8, 0.22); tone(840, 0.15, 'triangle', 0.09, 1180); },
+    swishClean: () => { playNoise(0.28, 3400, 2.0, 0.24); tone(880, 0.16, 'triangle', 0.1, 1320); setTimeout(() => tone(1040, 0.1, 'sine', 0.06), 70); },
     dunkImpact: () => {
-      tone(110, 0.28, 'sawtooth', 0.24, 42);
-      playNoise(0.12, 850, 1.1, 0.22);
+      tone(100, 0.30, 'sawtooth', 0.26, 38);
+      playNoise(0.14, 780, 1.0, 0.24);
       setTimeout(() => { playNoise(0.24, 2800, 1.6, 0.20); tone(580, 0.12, 'triangle', 0.07, 920); }, 110);
     },
     steal: () => { tone(360, 0.07, 'square', 0.09); playNoise(0.06, 1500, 2.0, 0.08); },
     block: () => { tone(160, 0.12, 'sawtooth', 0.18, 70); playNoise(0.08, 1100, 1.5, 0.12); },
     buzzer: () => { tone(140, 0.55, 'sawtooth', 0.16); tone(195, 0.55, 'square', 0.09); },
+    buzzerBeater: () => { tone(660, 0.14, 'triangle', 0.16, 990); setTimeout(() => tone(880, 0.22, 'triangle', 0.14, 1320), 110); },
     tick: () => { tone(880, 0.05, 'square', 0.06); },
     powerup: () => { tone(520, 0.14, 'triangle', 0.16, 980); playNoise(0.16, 1800, 1.2, 0.12); },
     miss: () => { tone(210, 0.14, 'sawtooth', 0.1, 130); }
@@ -641,10 +643,10 @@
   });
 
   // Active character metadata
-  const META_ISA = { name: 'ISA', num: '33', color: '#ef4444', sprites: isaSprites, prof: 'isa', sig: 'STEP-BACK' };
-  const META_DANI = { name: 'DANI', num: '17', color: '#0ea5e9', sprites: daniSprites, prof: 'dani', sig: 'TURBO CROSS' };
-  const META_LEBRON = { name: 'LEBRON', num: '99', color: '#06b6d4', sprites: lebronSprites, prof: 'isa', sig: 'BULLDOZER' };
-  const META_JORDAN = { name: 'JORDAN', num: '23', color: '#dc2626', sprites: jordanSprites, prof: 'isa', sig: 'AIR GLIDE' };
+  const META_ISA = { name: 'ISA', num: '33', color: '#ef4444', sprites: isaSprites, prof: 'isa', sig: 'STEP-BACK', style: 'balanced' };
+  const META_DANI = { name: 'DANI', num: '17', color: '#0ea5e9', sprites: daniSprites, prof: 'dani', sig: 'TURBO CROSS', style: 'slasher' };
+  const META_LEBRON = { name: 'LEBRON', num: '99', color: '#06b6d4', sprites: lebronSprites, prof: 'isa', sig: 'BULLDOZER', style: 'power' };
+  const META_JORDAN = { name: 'JORDAN', num: '23', color: '#dc2626', sprites: jordanSprites, prof: 'isa', sig: 'AIR GLIDE', style: 'shooter' };
 
   let p1Meta = META_ISA, p1bMeta = META_DANI, p2Meta = META_LEBRON, p2bMeta = META_JORDAN;
 
@@ -675,6 +677,7 @@
   let fireNetL = 0, fireNetR = 0;
   let currentVocab = null, lastShotValue = 2, lastShooter = null, lastShooterTeam = 'p1', pendingReset = null, nextPossession = null;
   let lastTickSec = -1, activeDunk = null;
+  let buzzerShot = false, alleyOopTarget = null, alleyOopTimer = 0;
 
   // Player objects (p1 & p2 always used; p1b & p2b used in 2v2 Co-op!)
   const PLAYER_W = 70, PLAYER_H = 106;
@@ -686,7 +689,7 @@
   const p2  = mkPlayer(700, -1, 'p2');
   const p2b = mkPlayer(610, -1, 'p2'); // Jordan in 2v2 Co-op
 
-  const ball = { x: 480, y: 200, vx: 0, vy: 0, r: 12, owner: null, rot: 0, rimHitCd: 0, boardHitCd: 0, squash: 0, trail: [], shotQuality: 'green' };
+  const ball = { x: 480, y: 200, vx: 0, vy: 0, r: 12, owner: null, rot: 0, rimHitCd: 0, boardHitCd: 0, squash: 0, trail: [], shotQuality: 'green', missType: '' };
   const cpuBall = { x: 200, y: 200, vx: 0, vy: 0, r: 12, rot: 0, owner: null, active: false, scored: false, quality: 'green', isMoney: false, trail: [] };
   const particles = [], dusts = [], keys = {};
   const floatTexts = [], projectiles = [], boardFlashes = [], swishRings = [], feintGhosts = [], shockwaves = [];
@@ -724,6 +727,7 @@
   function isMatchPoint() { return gameType === 'match' && mode === 'play' && (score.p1 >= MATCH_POINT_AT || score.p2 >= MATCH_POINT_AT); }
 
   function allActivePlayers() { return is2v2 ? [p1, p1b, p2, p2b] : [p1, p2]; }
+  function getPlayerMeta(p) { return p === p1 ? p1Meta : (p === p1b ? p1bMeta : (p === p2 ? p2Meta : p2bMeta)); }
   function pwrIcon(t) { return t === 'freeze' ? '❄️' : (t === 'speed' ? '⚡' : (t === 'fire' ? '🔥' : '—')); }
   function updatePowerupButtons() {
     const b1 = p1Powerups[0], b2 = p2Powerups[0];
@@ -756,7 +760,7 @@
     updatePowerupButtons(); sfx.powerup();
     if (type === 'freeze') {
       projectiles.push({ type: 'freeze', x: user.x, y: user.y - 54, target: opp, speed: 680, color: '#38bdf8', trail: [] });
-      showBanner(`❄️ ${user === p1 ? p1Meta.name : (is2v2 ? p1bMeta.name : p2Meta.name)}: ¡HIELO!`);
+      showBanner(`❄️ ${getPlayerMeta(user).name}: ¡HIELO!`);
     } else if (type === 'speed') {
       user.speed = 6.5; spawnConfetti(user.x, user.y - 40, ['#facc15', '#38bdf8', '#ffffff']);
       spawnFloatText(user.x, user.y - 96, '⚡ TURBO!', '#facc15', 32);
@@ -780,15 +784,35 @@
     else return { greenHalf: 0.105, yellowHalf: 0.23, speed: 1.62, flightT: 0.98, label: '3PT', is3: true };
   }
 
-  // Steal or Teammate Pass in 2v2!
+  // Steal, Teammate Pass, and Real Alley-Oop Lob in 2v2!
   function triggerStealOrPass(sideKey) {
     if (gameType !== 'match' || mode !== 'play' || pendingReset || activeDunk) return;
     const who = sideKey === 'p1' ? p1 : (is2v2 ? p1b : p2);
     if (who.freeze > 0 || who.stun > 0 || who.stealCd > 0) return;
 
-    // In 2v2, if your team has the ball -> PASS to teammate!
     if (is2v2 && ball.owner === who) {
       const mate = who === p1 ? p1b : p1;
+      // Prevent accidental pass when standing right on top of each other
+      if (Math.abs(mate.x - who.x) < 58) {
+        spawnFloatText(who.x, who.y - 98, 'SEPARAR', '#cbd5e1', 18);
+        return;
+      }
+      const rhx = rightHoopX(), hy = hoopY();
+      // If teammate is near the rival hoop -> throw a high ALLEY-OOP lob!
+      if (Math.abs(mate.x - rhx) < 250) {
+        ball.owner = null; who.pickupCd = 0.75; mate.pickupCd = 0.18;
+        const targetX = rhx - 42, targetY = hy - 22;
+        const flightT = 0.56;
+        ball.vx = (targetX - ball.x) / flightT;
+        ball.vy = (targetY - ball.y - 0.5 * 980 * flightT * flightT) / flightT;
+        alleyOopTarget = mate; alleyOopTimer = 0.95;
+        lastShooter = mate; lastShooterTeam = 'p1';
+        sfx.lob();
+        showBanner('¡ALLEY-OOP! ¡SALTA!');
+        spawnFloatText(mate.x, mate.y - 105, '↑ ¡OOP!', '#facc15', 30);
+        return;
+      }
+      // Normal crisp pass to teammate
       ball.owner = mate; lastOwner = mate; mate.pickupCd = 0.2; who.pickupCd = 0.45;
       ball.x = mate.x + mate.facing * 24; ball.y = mate.y - 44;
       sfx.pass(); spawnFloatText(mate.x, mate.y - 96, '¡PASE!', '#38bdf8', 24);
@@ -812,7 +836,7 @@
   function triggerSignatureMove(who, key) {
     if (gameType === '3pt' || mode !== 'play' || pendingReset || activeDunk || who.freeze > 0 || who.stun > 0 || who.crossCd > 0) return;
     who.crossCd = 1.6;
-    const meta = (who === p1) ? p1Meta : (who === p1b ? p1bMeta : (who === p2 ? p2Meta : p2bMeta));
+    const meta = getPlayerMeta(who);
     const sp = meta.sprites.run;
     const attackDir = who.team === 'p1' ? 1 : -1;
     const opps = allActivePlayers().filter(pl => pl.team !== who.team);
@@ -840,16 +864,28 @@
     spawnConfetti(who.x, who.y - 45, ['#c084fc', '#38bdf8', '#facc15']);
   }
 
-  function performDunk(who, targetHoopX, pts) {
+  function performDunk(who, targetHoopX, pts, isOop = false) {
     if (activeDunk) return;
     chargingP1 = false; chargingP2 = false;
+    alleyOopTarget = null; alleyOopTimer = 0;
     const team = who.team;
     who.facing = team === 'p1' ? 1 : -1;
     who.grounded = false; who.pickupCd = 1.2;
     lastShooter = who; lastShooterTeam = team; lastShotValue = pts;
     if (gameType === 'match') { if (team === 'p1') matchStats.p1Att += 1; else matchStats.p2Att += 1; }
-    activeDunk = { who, team, startX: who.x, startY: who.y, hoopX: targetHoopX, hoopY: hoopY(), t: 0, dur: 0.42, hangT: 0.28, slammed: false, pts };
+    activeDunk = { who, team, startX: who.x, startY: who.y, hoopX: targetHoopX, hoopY: hoopY(), t: 0, dur: isOop ? 0.32 : 0.42, hangT: 0.30, slammed: false, pts, isOop };
     sfx.jump(); spawnDust(who.x, FLOOR_Y, 8);
+  }
+
+  function checkAndTriggerOop(actor) {
+    if (is2v2 && alleyOopTarget === actor && alleyOopTimer > 0 && !ball.owner) {
+      const rhx = rightHoopX();
+      if (Math.hypot(ball.x - actor.x, ball.y - (actor.y - 68)) < 175) {
+        performDunk(actor, rhx, (actor.fire > 0 || streak.p1 >= 3) ? 3 : 2, true);
+        return true;
+      }
+    }
+    return false;
   }
 
   function startChargeOrJumpP1() {
@@ -859,6 +895,7 @@
       if (!chargingP1) { chargingP1 = true; chargeValP1 = 0.14; chargeDirP1 = 1; }
       return;
     }
+    if (checkAndTriggerOop(p1)) return;
     const rhx = rightHoopX();
     if (ball.owner === p1) {
       if (Math.abs(p1.x - rhx) < 235) { performDunk(p1, rhx, (p1.fire > 0 || streak.p1 >= 3) ? 3 : 2); return; }
@@ -873,12 +910,18 @@
     const params = getShotParams(p1, rhx);
     const is3 = params.is3 || gameType === '3pt';
     lastShooter = p1; lastShooterTeam = 'p1'; lastShotValue = (is3 || p1.fire > 0 || streak.p1 >= 3) ? 3 : 2;
+    buzzerShot = (gameType === 'match' && shotClock <= 1.25);
+    if (buzzerShot) { sfx.buzzerBeater(); showBanner('⏱ ¡SOBRE LA BOCINA!'); }
     if (gameType === 'match') matchStats.p1Att += 1;
     const dx = rhx - ball.x, sweet = Math.abs(chargeValP1 - 0.5);
     const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
     let missOffset = 0;
-    if (!isGreen && !isYellow) { missOffset = (chargeValP1 < 0.5 ? -1 : 1) * (58 + (sweet - params.yellowHalf) * 145); ball.shotQuality = 'red'; }
-    else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
+    ball.missType = '';
+    if (!isGreen && !isYellow) {
+      const isShort = chargeValP1 < 0.5;
+      missOffset = (isShort ? -1 : 1) * (58 + (sweet - params.yellowHalf) * 145);
+      ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
+    } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
     const flightT = params.flightT;
     p1.pickupCd = 0.72;
@@ -886,7 +929,7 @@
     ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
     sfx.jump();
     if (isGreen) spawnConfetti(ball.x, ball.y, ['#22c55e', '#facc15', '#ffffff']);
-    else if (ball.shotQuality === 'red') { sfx.miss(); if (gameType !== '3pt') showBanner('¡MAL TIRO!'); }
+    else if (ball.shotQuality === 'red') { sfx.miss(); if (gameType !== '3pt') spawnFloatText(p1.x, p1.y - 98, ball.missType, '#ef4444', 28); }
     if (gameType === '3pt') { contest.p1Attempts += 1; contest.p1Wait = 1.4; contest.p1Scored = false; }
   }
 
@@ -898,6 +941,7 @@
       if (!chargingP2) { chargingP2 = true; chargeValP2 = 0.14; chargeDirP2 = 1; }
       return;
     }
+    if (checkAndTriggerOop(actor)) return;
     const targetHoopX = is2v2 ? rightHoopX() : leftHoopX();
     if (ball.owner === actor) {
       if (Math.abs(actor.x - targetHoopX) < 235) { performDunk(actor, targetHoopX, (actor.fire > 0 || streak[actor.team] >= 3) ? 3 : 2); return; }
@@ -932,18 +976,25 @@
     const params = getShotParams(actor, thx);
     lastShooter = actor; lastShooterTeam = actor.team;
     lastShotValue = (params.is3 || actor.fire > 0 || streak[actor.team] >= 3) ? 3 : 2;
+    buzzerShot = (gameType === 'match' && shotClock <= 1.25);
+    if (buzzerShot) { sfx.buzzerBeater(); showBanner('⏱ ¡SOBRE LA BOCINA!'); }
     if (actor.team === 'p1') matchStats.p1Att += 1; else matchStats.p2Att += 1;
     const dx = thx - ball.x, sweet = Math.abs(chargeValP2 - 0.5);
     const isGreen = sweet <= params.greenHalf, isYellow = !isGreen && sweet <= params.yellowHalf;
     let missOffset = 0;
-    if (!isGreen && !isYellow) { missOffset = (chargeValP2 < 0.5 ? -1 : 1) * (58 + (sweet - params.yellowHalf) * 145); ball.shotQuality = 'red'; }
-    else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
+    ball.missType = '';
+    if (!isGreen && !isYellow) {
+      const isShort = chargeValP2 < 0.5;
+      missOffset = (isShort ? (is2v2 ? -1 : 1) : (is2v2 ? 1 : -1)) * (58 + (sweet - params.yellowHalf) * 145);
+      ball.shotQuality = 'red'; ball.missType = isShort ? 'SHORT!' : 'LONG!';
+    } else if (isYellow) { missOffset = (Math.random() - 0.5) * 26; ball.shotQuality = 'yellow'; }
     else ball.shotQuality = 'green';
     const flightT = params.flightT;
     actor.pickupCd = 0.72;
     if (actor.grounded) { actor.vy = -440; actor.grounded = false; spawnDust(actor.x, FLOOR_Y, 4); }
     ball.owner = null; ball.vx = (dx + missOffset) / flightT; ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT; ball.rimHitCd = isGreen ? 0.95 : 0.08;
     sfx.jump();
+    if (ball.shotQuality === 'red') spawnFloatText(actor.x, actor.y - 98, ball.missType, '#ef4444', 28);
   }
 
   function openPause() {
@@ -1019,6 +1070,7 @@
     score = { p1: 0, p2: 0 }; streak = { p1: 0, p2: 0 };
     matchStats = { p1Made: 0, p1Att: 0, p1Best: 0, p2Made: 0, p2Att: 0, p2Best: 0, engRight: 0, engTotal: 0 };
     matchHalf = 1; halftimeDone = false; p1Powerups = []; p2Powerups = []; winnerSide = null; winModalTimer = 0; activeDunk = null; hitstopTimer = 0;
+    buzzerShot = false; alleyOopTarget = null; alleyOopTimer = 0;
     updatePowerupButtons();
     shotClock = 14; lastTickSec = -1; pendingReset = null; nextPossession = null;
     particles.length = 0; dusts.length = 0; boardFlashes.length = 0; feintGhosts.length = 0; swishRings.length = 0; floatTexts.length = 0; projectiles.length = 0; shockwaves.length = 0;
@@ -1027,7 +1079,7 @@
     document.getElementById('btnFeint').style.display = 'flex';
     document.getElementById('btnSteal').style.display = 'flex';
     document.getElementById('btnStealIcon').textContent = is2v2 ? '📤' : '✋';
-    document.getElementById('btnStealLbl').textContent = is2v2 ? 'PASE/ROBO' : 'STEAL';
+    document.getElementById('btnStealLbl').textContent = is2v2 ? 'PASE/OOP' : 'STEAL';
     document.getElementById('btnPwr').style.display = 'flex';
     document.getElementById('btnJumpLbl').textContent = 'DUNK';
     const show2Ctrl = is2P || is2v2;
@@ -1102,11 +1154,11 @@
     p1b.x = W * 0.36; p1b.y = FLOOR_Y; p1b.vx = 0; p1b.vy = 0; p1b.freeze = 0; p1b.stun = 0; p1b.pickupCd = 0; p1b.stealCd = 0; p1b.crossCd = 0; p1b.shootCd = 0.8; p1b.dunkTilt = 0; p1b.landSquash = 0; p1b.celebrate = 0; p1b.facing = 1;
     p2.x = W * 0.76; p2.y = FLOOR_Y; p2.vx = 0; p2.vy = 0; p2.freeze = 0; p2.stun = 0; p2.pickupCd = 0; p2.stealCd = 0; p2.crossCd = 0; p2.shootCd = 0.8; p2.dunkTilt = 0; p2.landSquash = 0; p2.celebrate = 0; p2.facing = -1;
     p2b.x = W * 0.64; p2b.y = FLOOR_Y; p2b.vx = 0; p2b.vy = 0; p2b.freeze = 0; p2b.stun = 0; p2b.pickupCd = 0; p2b.stealCd = 0; p2b.crossCd = 0; p2b.shootCd = 1.0; p2b.dunkTilt = 0; p2b.landSquash = 0; p2b.celebrate = 0; p2b.facing = -1;
-    activeDunk = null;
+    activeDunk = null; buzzerShot = false; alleyOopTarget = null; alleyOopTimer = 0;
     if (nextPossession === 'p1') { ball.owner = p1; ball.x = p1.x + 28; ball.y = p1.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p1; }
     else if (nextPossession === 'p2') { ball.owner = p2; ball.x = p2.x - 28; ball.y = p2.y - 44; ball.vx = 0; ball.vy = 0; lastOwner = p2; }
     else { ball.x = W * 0.5; ball.y = FLOOR_Y - 130; ball.vx = 0; ball.vy = -120; ball.owner = null; lastOwner = null; }
-    ball.rimHitCd = 0; ball.boardHitCd = 0; ball.squash = 0; ball.trail = [];
+    ball.rimHitCd = 0; ball.boardHitCd = 0; ball.squash = 0; ball.trail = []; ball.missType = '';
     shotClock = 14; pendingReset = null; chargingP1 = false; chargingP2 = false;
   }
 
@@ -1240,23 +1292,33 @@
     showBanner(won ? `🏆 ¡GANA ${p1Meta.name}!` : `🏆 ¡GANA ${p2Meta.name}!`);
   }
 
-  // Smarter CPU AI helper for both 1v1 and 2v2 Co-op teammate!
+  // Distinct Personalities AI (Jordan = Shooter/Step-Back, LeBron = Power/Dunker) + Visible Human Errors!
   function runCpuAI(actor, dt, isFriendlyMate) {
     if (actor.freeze > 0 || actor.stun > 0) { actor.vx = 0; return; }
+    const meta = getPlayerMeta(actor);
     const lhx = leftHoopX(), rhx = rightHoopX(), hy = hoopY();
     const myHoop = actor.team === 'p1' ? rhx : lhx;
-    const cfg = cpuLevel === 'easy' ? { spd: 165, shootRange: 175, shootCd: 2.3, stealChance: 0.002, err: 50 }
-      : cpuLevel === 'pro' ? { spd: 295, shootRange: 265, shootCd: 1.0, stealChance: 0.02, err: 7 }
-      : { spd: 225, shootRange: 215, shootCd: 1.55, stealChance: 0.007, err: 20 };
+    const cfg = cpuLevel === 'easy' ? { spd: 165, shootRange: 175, shootCd: 2.3, stealChance: 0.002, missProb: 0.42 }
+      : cpuLevel === 'pro' ? { spd: 295, shootRange: 270, shootCd: 1.0, stealChance: 0.02, missProb: 0.14 }
+      : { spd: 225, shootRange: 220, shootCd: 1.55, stealChance: 0.007, missProb: 0.28 };
+
+    // Auto-finish Alley-Oop if friendly teammate is controlled by AI
+    if (isFriendlyMate && alleyOopTarget === actor && alleyOopTimer > 0 && !ball.owner) {
+      if (Math.hypot(ball.x - actor.x, ball.y - (actor.y - 68)) < 155) {
+        performDunk(actor, rhx, (actor.fire > 0 || streak.p1 >= 3) ? 3 : 2, true);
+        return;
+      }
+    }
 
     let targetX = ball.x;
     if (ball.owner === actor) {
-      targetX = myHoop + (actor.team === 'p1' ? -135 : 135);
+      if (meta.style === 'power') targetX = myHoop + (actor.team === 'p1' ? -105 : 105); // LeBron attacks rim!
+      else if (meta.style === 'shooter') targetX = myHoop + (actor.team === 'p1' ? -220 : 220); // Jordan looks for jumper!
+      else targetX = myHoop + (actor.team === 'p1' ? -140 : 140);
     } else if (isFriendlyMate && ball.owner === p1) {
-      // Friendly AI teammate spaces out in support near mid-right
-      targetX = Math.min(W * 0.72, p1.x + 155);
+      targetX = Math.min(W * 0.74, p1.x + 175);
     } else if (!isFriendlyMate && is2v2 && ball.owner && ball.owner.team === 'p2' && ball.owner !== actor) {
-      targetX = Math.max(W * 0.28, ball.owner.x - 140);
+      targetX = Math.max(W * 0.26, ball.owner.x - 145);
     } else if (!ball.owner && ball.y < FLOOR_Y - 80 && actor.grounded && Math.abs(actor.x - ball.x) < 60) {
       actor.vy = -560; actor.grounded = false; sfx.jump();
     }
@@ -1272,20 +1334,40 @@
       sfx.steal(); spawnConfetti(actor.x, actor.y - 55, ['#38bdf8', '#facc15']);
     }
 
-    // Varied shooting & dunking when owning the ball
+    // Personality-driven shooting / dunking with visible SHORT! / LONG! misses
     if (ball.owner === actor && actor.grounded && actor.shootCd <= 0) {
       const distToHoop = Math.abs(actor.x - myHoop);
-      if (distToHoop < 155 && Math.random() < 0.45) {
+      const dunkChance = meta.style === 'power' ? 0.72 : (meta.style === 'shooter' ? 0.25 : 0.45);
+
+      if (distToHoop < 165 && Math.random() < dunkChance) {
         performDunk(actor, myHoop, (actor.fire > 0 || streak[actor.team] >= 3) ? 3 : 2);
         actor.shootCd = cfg.shootCd;
       } else if (distToHoop < cfg.shootRange) {
+        if (meta.style === 'shooter' && actor.crossCd <= 0 && Math.random() < 0.25) {
+          triggerSignatureMove(actor, actor.team);
+        }
         actor.vy = -520; actor.grounded = false; actor.pickupCd = 0.9; actor.shootCd = cfg.shootCd;
         const is3 = actor.team === 'p2' ? (actor.x >= threePtLeftX()) : (actor.x <= W * 0.66);
         lastShooter = actor; lastShooterTeam = actor.team; lastShotValue = is3 ? 3 : 2;
+        buzzerShot = (shotClock <= 1.25);
         if (actor.team === 'p1') matchStats.p1Att += 1; else matchStats.p2Att += 1;
-        const flightT = is3 ? 0.96 : 0.68, offset = (Math.random() - 0.5) * 2 * cfg.err;
-        ball.owner = null; ball.shotQuality = 'green';
-        ball.vx = (myHoop + offset - ball.x) / flightT; ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT;
+
+        const flightT = is3 ? 0.96 : 0.68;
+        const willMiss = Math.random() < cfg.missProb;
+        let offset = 0;
+        ball.missType = '';
+        if (willMiss) {
+          const isShort = Math.random() < 0.5;
+          offset = (isShort ? (actor.team === 'p1' ? -1 : 1) : (actor.team === 'p1' ? 1 : -1)) * 72;
+          ball.shotQuality = 'red';
+          ball.missType = isShort ? 'SHORT!' : 'LONG!';
+          spawnFloatText(actor.x, actor.y - 98, ball.missType, '#ef4444', 26);
+        } else {
+          ball.shotQuality = 'green';
+        }
+        ball.owner = null;
+        ball.vx = (myHoop + offset - ball.x) / flightT;
+        ball.vy = (hy - ball.y - 0.5 * 1100 * flightT * flightT) / flightT;
         spawnDust(actor.x, FLOOR_Y, 4); sfx.jump();
       }
     }
@@ -1312,6 +1394,7 @@
   function update(dt, rawDt) {
     if (shake > 0) shake = Math.max(0, shake - rawDt * 25);
     if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - rawDt);
+    if (alleyOopTimer > 0) { alleyOopTimer -= rawDt; if (alleyOopTimer <= 0) alleyOopTarget = null; }
     if (netSwingL > 0) netSwingL = Math.max(0, netSwingL - rawDt * 3.0);
     if (netSwingR > 0) netSwingR = Math.max(0, netSwingR - rawDt * 3.0);
     if (rimBounceL > 0) rimBounceL = Math.max(0, rimBounceL - rawDt * 4.2);
@@ -1340,14 +1423,14 @@
         ball.owner = null; ball.x = w.x + (d.team === 'p1' ? 22 : -22); ball.y = w.y - w.h - 10;
       } else {
         if (!d.slammed) {
-          d.slammed = true; hitstopTimer = 0.11; shake = 15; sfx.dunkImpact();
+          d.slammed = true; hitstopTimer = 0.12; shake = d.isOop ? 19 : 15; sfx.dunkImpact();
           shockwaves.push({ x: d.hoopX, y: d.hoopY + 6, life: 1 });
-          if (d.team === 'p1') { rimBounceR = 1.45; netSwingR = 1.6; if (w.fire > 0 || streak.p1 >= 1) fireNetR = 2.0; score.p1 += d.pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1; if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1; cheerL = 1; nextPossession = 'p2'; }
+          if (d.team === 'p1') { rimBounceR = 1.45; netSwingR = 1.6; if (w.fire > 0 || streak.p1 >= 1 || d.isOop) fireNetR = 2.0; score.p1 += d.pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1; if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1; cheerL = 1; nextPossession = 'p2'; }
           else { rimBounceL = 1.45; netSwingL = 1.6; if (w.fire > 0 || streak.p2 >= 1) fireNetL = 2.0; score.p2 += d.pts; streak.p2 += 1; streak.p1 = 0; matchStats.p2Made += 1; if (streak.p2 > matchStats.p2Best) matchStats.p2Best = streak.p2; cheerR = 1; nextPossession = 'p1'; }
           ball.x = d.hoopX; ball.y = d.hoopY + 12; ball.vx = 0; ball.vy = 520;
-          spawnConfetti(d.hoopX, d.hoopY, ['#facc15', '#ef4444', '#ffffff']);
-          spawnFloatText(d.hoopX, d.hoopY - 40, d.pts === 3 ? '+3 🔥' : '+2', '#facc15', 56);
-          showBanner(streak.p1 >= 2 || streak.p2 >= 2 ? '🔥 ¡EN RACHA!' : 'SLAM DUNK! 💥');
+          spawnConfetti(d.hoopX, d.hoopY, d.isOop ? ['#facc15', '#38bdf8', '#ef4444', '#fff'] : ['#facc15', '#ef4444', '#fff']);
+          spawnFloatText(d.hoopX, d.hoopY - 40, d.isOop ? `OOP +${d.pts}! 🔥` : (d.pts === 3 ? '+3 🔥' : '+2'), '#facc15', 56);
+          showBanner(d.isOop ? '🚀 ¡ALLEY-OOP BRUTAL!' : (streak.p1 >= 2 || streak.p2 >= 2 ? '🔥 ¡EN RACHA!' : 'SLAM DUNK! 💥'));
         }
         w.x = targetX; w.y = targetY + 10; w.dunkTilt = 0; d.hangT -= rawDt;
         ball.vy += 1100 * dt; ball.y += ball.vy * dt;
@@ -1436,10 +1519,11 @@
       if (contest.p2Wait > 0) { contest.p2Wait -= rawDt; if (contest.p2Wait <= 0) { if (contest.suddenDeath && contest.p1Score !== contest.p2Score && contest.p1Wait <= 0) { finish3PtContest(); return; } if (!contest.p2Scored) contest.p2Streak = 0; contest.p2ShotIdx += 1; setupContestSpotP2(false); } }
     }
 
+    // Shot clock only triggers turnover if ball is NOT currently a buzzer-beater shot in flight!
     if (gameType === 'match' && ball.owner) {
       if (ball.owner !== lastOwner) { shotClock = 14; lastOwner = ball.owner; }
       shotClock -= rawDt;
-      if (shotClock <= 0) { shotClock = 14; const other = ball.owner.team === 'p1' ? p2 : p1; ball.owner.pickupCd = 1.0; ball.owner = other; lastOwner = other; sfx.buzzer(); showBanner('SHOT CLOCK! TURNOVER'); }
+      if (shotClock <= 0 && !buzzerShot) { shotClock = 14; const other = ball.owner.team === 'p1' ? p2 : p1; ball.owner.pickupCd = 1.0; ball.owner = other; lastOwner = other; sfx.buzzer(); showBanner('SHOT CLOCK! TURNOVER'); }
     }
 
     if (chargingP1) { const spd = getShotParams(p1, rightHoopX()).speed; chargeValP1 += rawDt * spd * chargeDirP1; if (chargeValP1 >= 0.96) { chargeValP1 = 0.96; chargeDirP1 = -1; } if (chargeValP1 <= 0.04) { chargeValP1 = 0.04; chargeDirP1 = 1; } }
@@ -1463,7 +1547,6 @@
     document.getElementById('p2Feint2').classList.toggle('cooldown', (is2v2 ? p1b : p2).crossCd > 0);
 
     if (gameType === 'match') {
-      // Human P1
       if (p1.freeze <= 0 && p1.stun <= 0) {
         const spd = p1.speed > 0 ? 450 : 305; p1.vx = 0;
         if (keys['KeyA'] || keys['ArrowLeft'] || padMove[0].left) { p1.vx = -spd; p1.facing = -1; }
@@ -1471,7 +1554,6 @@
       } else p1.vx = 0;
 
       if (is2v2) {
-        // Dani (#17): Human P2 if active, else Friendly AI teammate!
         if (secondHumanActive) {
           if (p1b.freeze <= 0 && p1b.stun <= 0) {
             const spd = p1b.speed > 0 ? 450 : 295; p1b.vx = 0;
@@ -1516,8 +1598,14 @@
       ball.x = o.x + o.facing * 28; ball.y = o.y - 44 + Math.sin(performance.now() * 0.015) * 10; ball.rot += o.vx * dt * 0.03; ball.trail = [];
     } else {
       ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot }); if (ball.trail.length > 6) ball.trail.shift();
-      ball.vy += 1100 * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
-      if (ball.y + ball.r > FLOOR_Y) { ball.y = FLOOR_Y - ball.r; if (Math.abs(ball.vy) > 90) { ball.squash = 1; sfx.bounce(); spawnDust(ball.x, FLOOR_Y, 2); } ball.vy *= -0.72; ball.vx *= 0.88; }
+      const grav = alleyOopTarget ? 980 : 1100;
+      ball.vy += grav * dt; ball.x += ball.vx * dt; ball.y += ball.vy * dt; ball.rot += (ball.vx * 0.035 + 2.6) * dt;
+      if (ball.y + ball.r > FLOOR_Y) {
+        ball.y = FLOOR_Y - ball.r;
+        if (Math.abs(ball.vy) > 90) { ball.squash = 1; sfx.bounce(); spawnDust(ball.x, FLOOR_Y, 2); }
+        ball.vy *= -0.72; ball.vx *= 0.88;
+        if (buzzerShot) buzzerShot = false;
+      }
       if (ball.x < ball.r) { ball.x = ball.r; ball.vx *= -0.8; ball.squash = 0.6; }
       if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx *= -0.8; ball.squash = 0.6; }
       if (ball.boardHitCd <= 0) {
@@ -1529,7 +1617,7 @@
         allActivePlayers().forEach(p => {
           if (!p.grounded && p.pickupCd <= 0 && ball.vy < 120) {
             if (p.team !== lastShooterTeam && Math.hypot(ball.x - p.x, ball.y - (p.y - 68)) < 48) {
-              ball.vx = p.facing * 240; ball.vy = -210; p.pickupCd = 0.35; sfx.block(); shake = 7;
+              ball.vx = p.facing * 240; ball.vy = -210; p.pickupCd = 0.35; sfx.block(); shake = 7; buzzerShot = false;
               if (p.team === 'p1') cheerL = 1; else cheerR = 1; showBanner('¡TAPÓN! 🚫');
               spawnConfetti(ball.x, ball.y, ['#38bdf8', '#facc15', '#ffffff']);
             }
@@ -1573,11 +1661,13 @@
           score.p1 += pts; streak.p1 += 1; streak.p2 = 0; matchStats.p1Made += 1;
           if (streak.p1 > matchStats.p1Best) matchStats.p1Best = streak.p1;
           p1.celebrate = 1; cheerL = 1; nextPossession = 'p2';
-          sfx.swish(); shake = 9; netSwingR = 1; rimBounceR = Math.max(rimBounceR, 0.85);
-          if (p1.fire > 0 || streak.p1 >= 2) fireNetR = 2.0;
-          spawnFloatText(rhx, hy - 36, pts === 3 ? '+3 🔥' : '+2', ball.shotQuality === 'green' ? '#22c55e' : '#facc15', 56);
+          if (ball.shotQuality === 'green') { sfx.swishClean(); swishRings.push({ x: rhx, y: hy, life: 1, color: '#22c55e' }); } else sfx.swish();
+          shake = buzzerShot ? 13 : 9; netSwingR = 1; rimBounceR = Math.max(rimBounceR, 0.85);
+          if (p1.fire > 0 || streak.p1 >= 2 || buzzerShot) fireNetR = 2.0;
+          spawnFloatText(rhx, hy - 36, buzzerShot ? `BOCINA +${pts}!` : (pts === 3 ? '+3 🔥' : '+2'), buzzerShot ? '#facc15' : (ball.shotQuality === 'green' ? '#22c55e' : '#facc15'), 56);
           spawnConfetti(rhx, hy, ['#facc15', '#ef4444', '#ffffff']);
-          showBanner(score.p1 >= MATCH_POINT_AT ? '¡A UN TIRO!' : (streak.p1 >= 2 ? '🔥 ¡EN RACHA!' : (pts === 3 ? '¡TRIPLE! +3' : 'CANASTA! +2')));
+          showBanner(buzzerShot ? '🚨 ¡CANASTA SOBRE LA BOCINA!' : (score.p1 >= MATCH_POINT_AT ? '¡A UN TIRO!' : (streak.p1 >= 2 ? '🔥 ¡EN RACHA!' : (pts === 3 ? '¡TRIPLE! +3' : 'CANASTA! +2'))));
+          buzzerShot = false;
           pendingReset = { who: 'p1', timer: 1.0 }; return;
         }
       } else if (gameType === 'match' && allowScore && Math.abs(ball.x - lhx) < 38 && Math.abs(ball.y - hy) < 32 && ball.vy > 0) {
@@ -1585,11 +1675,13 @@
         score.p2 += pts; streak.p2 += 1; streak.p1 = 0; matchStats.p2Made += 1;
         if (streak.p2 > matchStats.p2Best) matchStats.p2Best = streak.p2;
         p2.celebrate = 1; cheerR = 1; nextPossession = 'p1';
-        sfx.swish(); shake = 7; netSwingL = 1; rimBounceL = Math.max(rimBounceL, 0.85);
+        if (ball.shotQuality === 'green') { sfx.swishClean(); swishRings.push({ x: lhx, y: hy, life: 1, color: '#38bdf8' }); } else sfx.swish();
+        shake = 7; netSwingL = 1; rimBounceL = Math.max(rimBounceL, 0.85);
         if (p2.fire > 0 || streak.p2 >= 2) fireNetL = 2.0;
         spawnFloatText(lhx, hy - 36, pts === 3 ? '+3 🔥' : '+2', '#38bdf8', 56);
         spawnConfetti(lhx, hy, ['#38bdf8', '#ffffff']);
         showBanner(score.p2 > score.p1 && streak.p2 >= 2 ? '¡REMONTA CPU!' : `${p2Meta.name} +${pts}`);
+        buzzerShot = false;
         pendingReset = { who: 'p2', timer: 1.0 }; return;
       }
     }
@@ -1617,7 +1709,7 @@
     showBanner(won ? '🏆 ¡VICTORIA!' : 'FIN DEL PARTIDO');
   }
 
-  function drawCloud(x, y, s) { ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, 22 * s, 0, Math.PI * 2); ctx.arc(x + 22 * s, y - 10 * s, 26 * s, 0, Math.PI * 2); ctx.arc(x + 48 * s, y, 20 * s, 0, Math.PI * 2); ctx.fill(); }
+  function drawCloud(x, y, s) { ctx.fillStyle = isMatchPoint() ? 'rgba(255,220,180,0.45)' : 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, 22 * s, 0, Math.PI * 2); ctx.arc(x + 22 * s, y - 10 * s, 26 * s, 0, Math.PI * 2); ctx.arc(x + 48 * s, y, 20 * s, 0, Math.PI * 2); ctx.fill(); }
   function drawBird(x, y, t) { const flap = Math.sin(t * 9) * 4; ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, y + flap); ctx.quadraticCurveTo(x - 3, y - 3, x, y); ctx.quadraticCurveTo(x + 3, y - 3, x + 8, y + flap); ctx.stroke(); }
   function drawPalm(x, baseY, h, lean) {
     ctx.save(); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 11; ctx.lineCap = 'round';
@@ -1644,22 +1736,21 @@
     }
   }
 
-  function drawBasketball(x, y, r, rot, isHot, alpha = 1, squashAmt = 0, isMoney = false) {
+  function drawBasketball(x, y, r, rot, isHot, alpha = 1, squashAmt = 0, isMoney = false, isBuzzer = false) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
-    if (isHot) {
-      // Ball on fire glow from mini-streak (2+)!
+    if (isHot || isBuzzer) {
       ctx.save();
-      const fg = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 2.1);
-      fg.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
-      fg.addColorStop(0.55, 'rgba(251, 146, 60, 0.55)');
+      const fg = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * (isBuzzer ? 2.6 : 2.1));
+      fg.addColorStop(0, isBuzzer ? 'rgba(255, 255, 200, 0.95)' : 'rgba(254, 240, 138, 0.85)');
+      fg.addColorStop(0.55, isBuzzer ? 'rgba(250, 204, 21, 0.7)' : 'rgba(251, 146, 60, 0.55)');
       fg.addColorStop(1, 'rgba(239, 68, 68, 0)');
-      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, r * (isBuzzer ? 2.6 : 2.1), 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     if (squashAmt > 0) ctx.scale(1 + squashAmt * 0.22, 1 - squashAmt * 0.20);
     ctx.rotate(rot);
     const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.12, 0, 0, r * 1.05);
-    if (isMoney) { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.5, '#facc15'); grad.addColorStop(1, '#ca8a04'); }
+    if (isMoney || isBuzzer) { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.5, '#facc15'); grad.addColorStop(1, '#ca8a04'); }
     else if (isHot) { grad.addColorStop(0, '#fef08a'); grad.addColorStop(0.45, '#fb923c'); grad.addColorStop(1, '#c2410c'); }
     else { grad.addColorStop(0, '#fdba74'); grad.addColorStop(0.38, '#f97316'); grad.addColorStop(0.85, '#c2410c'); grad.addColorStop(1, '#7c2d12'); }
     ctx.fillStyle = grad; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1697,7 +1788,7 @@
       const isMoney = isMoneyIndex(baseIdx + i);
       const bx = startX + i * gap, r = i === 0 ? 10 : 7.5;
       if (i === 0) { ctx.fillStyle = isMoney ? 'rgba(250,204,21,0.35)' : 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.arc(bx, cy, 13, 0, Math.PI * 2); ctx.fill(); }
-      drawBasketball(bx, cy, r, 0, false, i === 0 ? 1 : 0.7, 0, isMoney);
+      drawBasketball(bx, cy, r, 0, false, i === 0 ? 1 : 0.7, 0, isMoney, false);
       if (isMoney) { ctx.fillStyle = '#0f172a'; ctx.font = '900 8px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', bx, cy + 0.5); }
     }
     ctx.restore();
@@ -1762,23 +1853,40 @@
 
   function draw() {
     const nowSec = performance.now() / 1000;
+    const matchPt = isMatchPoint();
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
 
+    // Match Point dramatic sunset/finals sky lighting!
     const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
-    sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.58, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+    if (matchPt) {
+      sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.55, '#4c1d95'); sky.addColorStop(1, '#ea580c');
+    } else {
+      sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.58, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+    }
     ctx.fillStyle = sky; ctx.fillRect(-100, -100, W + 200, H + 200);
+
+    // Golden spotlights during Match Point
+    if (matchPt) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.11)';
+      ctx.beginPath(); ctx.moveTo(W * 0.15, 0); ctx.lineTo(W * 0.35, FLOOR_Y); ctx.lineTo(W * 0.02, FLOOR_Y); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W * 0.85, 0); ctx.lineTo(W * 0.98, FLOOR_Y); ctx.lineTo(W * 0.65, FLOOR_Y); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
     clouds.forEach(c => drawCloud(c.x * W, c.y, c.s));
     birds.forEach(b => drawBird(b.x * W, b.y, nowSec));
 
     for (let i = 0; i < W + 70; i += 68) {
       const bh = 85 + ((i * 53) % 130), bx = i - 10, by = FLOOR_Y - 125 - bh;
-      ctx.fillStyle = (i / 68) % 2 === 0 ? '#64748b' : '#94a3b8'; ctx.fillRect(bx, by, 58, bh + 125);
-      ctx.fillStyle = 'rgba(254, 240, 138, 0.6)';
+      ctx.fillStyle = matchPt ? ((i / 68) % 2 === 0 ? '#1e293b' : '#334155') : ((i / 68) % 2 === 0 ? '#64748b' : '#94a3b8');
+      ctx.fillRect(bx, by, 58, bh + 125);
+      ctx.fillStyle = matchPt ? 'rgba(250, 204, 21, 0.85)' : 'rgba(254, 240, 138, 0.6)';
       for (let wy = by + 12; wy < FLOOR_Y - 135; wy += 18) for (let wx = bx + 8; wx < bx + 48; wx += 14) ctx.fillRect(wx, wy, 7, 10);
     }
-    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(W * 0.18, FLOOR_Y - 58, W * 0.34, 118, 0, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.ellipse(W * 0.82, FLOOR_Y - 58, W * 0.34, 125, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = matchPt ? '#14532d' : '#22c55e'; ctx.beginPath(); ctx.ellipse(W * 0.18, FLOOR_Y - 58, W * 0.34, 118, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = matchPt ? '#166534' : '#4ade80'; ctx.beginPath(); ctx.ellipse(W * 0.82, FLOOR_Y - 58, W * 0.34, 125, 0, Math.PI, 0); ctx.fill();
     drawPalm(W * 0.08, FLOOR_Y - 82, 115, 22); drawPalm(W * 0.24, FLOOR_Y - 88, 95, -16);
     drawPalm(W * 0.74, FLOOR_Y - 88, 105, 18); drawPalm(W * 0.92, FLOOR_Y - 80, 118, -20);
 
@@ -1798,9 +1906,9 @@
     drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
     drawSidelineBuddy(W * 0.80, coachSprites.p2, '#06b6d4', cheerR);
 
-    ctx.fillStyle = '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
+    ctx.fillStyle = matchPt ? '#334155' : '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
     const courtH = H - FLOOR_Y;
-    ctx.fillStyle = '#2563eb';
+    ctx.fillStyle = matchPt ? '#1d4ed8' : '#2563eb';
     ctx.beginPath(); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(W * 0.21, FLOOR_Y); ctx.lineTo(W * 0.16, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(W, FLOOR_Y); ctx.lineTo(W * 0.79, FLOOR_Y); ctx.lineTo(W * 0.84, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
@@ -1862,8 +1970,8 @@
       ctx.fillText(is2v2 ? 'LEBRON + JORDAN' : `${p2Meta.name} #${p2Meta.num}`, sbX + sbW * 0.77, sbY + 22);
       ctx.fillStyle = '#facc15'; ctx.font = '900 44px system-ui'; ctx.fillText(String(score.p1).padStart(2, '0'), sbX + sbW * 0.23, sbY + 68);
       ctx.fillStyle = '#38bdf8'; ctx.fillText(String(score.p2).padStart(2, '0'), sbX + sbW * 0.77, sbY + 68);
-      ctx.fillStyle = isMatchPoint() ? '#ef4444' : '#ffffff'; ctx.font = '900 16px system-ui';
-      ctx.fillText(isMatchPoint() ? 'MATCH POINT' : `${matchHalf}ª PARTE`, W * 0.5, sbY + 38);
+      ctx.fillStyle = matchPt ? '#ef4444' : '#ffffff'; ctx.font = '900 16px system-ui';
+      ctx.fillText(matchPt ? 'MATCH POINT' : `${matchHalf}ª PARTE`, W * 0.5, sbY + 38);
       ctx.fillStyle = shotClock <= 4 ? '#ef4444' : '#fb923c'; ctx.font = '900 13px system-ui'; ctx.fillText(`SHOT ${Math.max(0, Math.ceil(shotClock))}`, W * 0.5, sbY + 56);
       ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 8px system-ui'; ctx.fillText(`A ${MATCH_TARGET} PTS (DESC. ${HALFTIME_TARGET})`, W * 0.5, sbY + 70);
       ctx.fillStyle = '#facc15'; ctx.font = '900 9px system-ui'; ctx.fillText(is2v2 ? '2v2 CO-OP' : (is2P ? 'ISA vs DANI' : `${p1Meta.name} vs ${p2Meta.name}`), W * 0.5, sbY + 83);
@@ -1878,9 +1986,9 @@
     }
 
     const bnW = sbW * 0.86, bnH = 30, bnX = W * 0.5 - bnW / 2, bnY = sbY + sbH + 6;
-    ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.fillStyle = matchPt ? '#b91c1c' : '#2563eb'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(bnX, bnY, bnW, bnH, 8); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 14px system-ui'; ctx.fillText(is2v2 ? '2v2 CO-OP!' : (gameType === '3pt' ? (is2P ? '3PT: ISA vs DANI!' : '3PT CONTEST!') : 'WORLD QUEST!'), W * 0.5, bnY + 20);
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 14px system-ui'; ctx.fillText(matchPt ? '★ MATCH POINT ★' : (is2v2 ? '2v2 CO-OP!' : (gameType === '3pt' ? (is2P ? '3PT: ISA vs DANI!' : '3PT CONTEST!') : 'WORLD QUEST!')), W * 0.5, bnY + 20);
     drawPennants(bnX + 6, bnX + bnW - 6, bnY + bnH + 3);
 
     if (gameType === '3pt' && mode === 'play') {
@@ -1916,10 +2024,11 @@
     }
 
     const scale2v2 = is2v2 ? 0.88 : 1.0;
-    drawPlayer(p1, p1Meta, 'p1', gameType === '3pt' ? contest.p1Streak : streak.p1, scale2v2);
-    if (is2v2) drawPlayer(p1b, p1bMeta, 'p1', streak.p1, scale2v2);
-    drawPlayer(p2, p2Meta, 'p2', gameType === '3pt' ? contest.p2Streak : streak.p2, scale2v2);
-    if (is2v2) drawPlayer(p2b, p2bMeta, 'p2', streak.p2, scale2v2);
+    // Clear ergonomic floor ring + control label (P1 / P2 / IA / #23 / #99)!
+    drawPlayer(p1, p1Meta, 'p1', gameType === '3pt' ? contest.p1Streak : streak.p1, scale2v2, 'P1', '#ef4444');
+    if (is2v2) drawPlayer(p1b, p1bMeta, 'p1', streak.p1, scale2v2, secondHumanActive ? 'P2' : 'IA', '#38bdf8');
+    drawPlayer(p2, p2Meta, 'p2', gameType === '3pt' ? contest.p2Streak : streak.p2, scale2v2, is2P ? 'P2' : `#${p2Meta.num}`, '#94a3b8');
+    if (is2v2) drawPlayer(p2b, p2bMeta, 'p2', streak.p2, scale2v2, `#${p2bMeta.num}`, '#94a3b8');
 
     projectiles.forEach(pr => {
       ctx.save();
@@ -1943,20 +2052,19 @@
     }
 
     if (gameType === '3pt') {
-      if (cpuBall.owner) drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 2, 1, 0, contest.p2Money);
+      if (cpuBall.owner) drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 2, 1, 0, contest.p2Money, false);
       else if (cpuBall.active) {
-        cpuBall.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, cpuBall.r * (0.72 + idx * 0.05), tr.rot, contest.p2Streak >= 2, (idx + 1) / (cpuBall.trail.length + 2) * 0.35, 0, cpuBall.isMoney); });
-        drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 2, 1, 0, cpuBall.isMoney);
+        cpuBall.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, cpuBall.r * (0.72 + idx * 0.05), tr.rot, contest.p2Streak >= 2, (idx + 1) / (cpuBall.trail.length + 2) * 0.35, 0, cpuBall.isMoney, false); });
+        drawBasketball(cpuBall.x, cpuBall.y, cpuBall.r, cpuBall.rot, contest.p2Streak >= 2, 1, 0, cpuBall.isMoney, false);
       }
     }
 
     const ballHeight = Math.max(0, FLOOR_Y - ball.y), bsScale = Math.max(0.32, 1 - ballHeight / 340);
     ctx.fillStyle = `rgba(0,0,0,${0.32 * bsScale})`; ctx.beginPath(); ctx.ellipse(ball.x, FLOOR_Y + 4, ball.r * 1.2 * bsScale, 4.5 * bsScale, 0, 0, Math.PI * 2); ctx.fill();
     const isMoney = (gameType === '3pt' && contest.p1Money);
-    // Mini-streak ball fire (2+ in a row)!
     const isHotBall = (p1.fire > 0 || p2.fire > 0 || (gameType === '3pt' && contest.p1Streak >= 2) || streak.p1 >= 2 || streak.p2 >= 2);
-    if (!ball.owner && ball.trail.length > 0) ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.38, 0, isMoney); });
-    drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney);
+    if (!ball.owner && ball.trail.length > 0) ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.38, 0, isMoney, buzzerShot); });
+    drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney, buzzerShot);
 
     drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
@@ -1980,8 +2088,8 @@
     ctx.restore();
 
     const urgent3pt = (mode === 'play' && gameType === '3pt' && !contest.suddenDeath && contest.timeLeft <= 5 && contest.timeLeft > 0);
-    if (urgent3pt || isMatchPoint()) {
-      const col = isMatchPoint() ? '250, 204, 21' : '239, 68, 68';
+    if (urgent3pt || matchPt) {
+      const col = matchPt ? '250, 204, 21' : '239, 68, 68';
       ctx.save(); ctx.strokeStyle = `rgba(${col}, ${0.22 + Math.abs(Math.sin(nowSec * 9)) * 0.34})`; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H); ctx.restore();
     }
   }
@@ -1994,10 +2102,23 @@
     ctx.fillText('DUNK! ↑', x, y - 1 + bob); ctx.restore();
   }
 
-  function drawPlayer(p, meta, sideKey, myStreak, scale = 1.0) {
+  function drawPlayer(p, meta, sideKey, myStreak, scale = 1.0, roleLabel = '', ringColor = '#facc15') {
     const spriteSet = meta.sprites;
     const now = performance.now(), height = Math.max(0, FLOOR_Y - p.y), shScale = Math.max(0.42, 1 - height / 360);
     ctx.save();
+
+    // Floor ergonomic identity ring + tag (super clear in 2v2!)
+    if (mode === 'play' && roleLabel) {
+      ctx.save();
+      ctx.strokeStyle = ringColor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 5, 34 * scale, 10 * scale, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.roundRect(p.x - 16, FLOOR_Y + 12, 32, 14, 7); ctx.fill();
+      ctx.fillStyle = ringColor; ctx.font = '900 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(roleLabel, p.x, FLOOR_Y + 19);
+      ctx.restore();
+    }
+
     ctx.fillStyle = `rgba(0,0,0,${0.30 * shScale})`; ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 4, 32 * shScale * scale, 8 * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
 
     let endHop = 0, endSquashY = 1, endTilt = 0;
@@ -2044,9 +2165,9 @@
     ctx.restore();
 
     if (myStreak >= 2 && mode === 'play') {
-      ctx.save(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(p.x - 24, FLOOR_Y + 12, 48, 16, 8); ctx.fill();
-      ctx.fillStyle = '#facc15'; ctx.font = '900 10px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`🔥 x${myStreak}`, p.x, FLOOR_Y + 20); ctx.restore();
+      ctx.save(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(p.x - 24, FLOOR_Y + 28, 48, 15, 7); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`🔥 x${myStreak}`, p.x, FLOOR_Y + 35.5); ctx.restore();
     }
 
     if (mode === 'win' && winnerSide) { ctx.save(); ctx.font = '26px system-ui'; ctx.textAlign = 'center'; ctx.fillText(winnerSide === sideKey ? '🏆' : '😞', p.x, p.y - p.h * scale - endHop - 18); ctx.restore(); }
@@ -2064,7 +2185,7 @@
     else if (p.fire > 0) { stIcon = '🔥'; stPct = p.fire / 6.5; stCol = '#fb923c'; }
     else if (p.speed > 0) { stIcon = '⚡'; stPct = p.speed / 6.5; stCol = '#facc15'; }
     if (stPct > 0) {
-      const bw = 54, bh = 7, bx = p.x - bw / 2, by = FLOOR_Y + (myStreak >= 2 ? 32 : 12);
+      const bw = 54, bh = 7, bx = p.x - bw / 2, by = FLOOR_Y + (myStreak >= 2 ? 46 : 30);
       ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
       ctx.fillStyle = stCol; ctx.beginPath(); ctx.roundRect(bx, by, bw * Math.min(1, stPct), bh, 4); ctx.fill();
       ctx.font = '13px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(stIcon, bx - 4, by + 3.5);
