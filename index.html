@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v32</title>
+  <title>Hoops Quest: World League v33</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v32</div>
+      <div class="title">HOOPS QUEST v33</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -767,8 +767,9 @@
     const type = bag.shift();
     updatePowerupButtons(); sfx.powerup();
     if (type === 'freeze') {
-      projectiles.push({ type: 'freeze', x: user.x, y: user.y - 54, target: opp, speed: 680, color: '#38bdf8', trail: [] });
-      showBanner(`❄️ ${getPlayerMeta(user).name}: ¡HIELO!`);
+      const targets = (is2v2 && user.team === 'p1') ? [p2, p2b] : [opp];
+      targets.forEach(t => projectiles.push({ type: 'freeze', x: user.x, y: user.y - 54, target: t, speed: 680, color: '#38bdf8', trail: [] }));
+      showBanner(targets.length > 1 ? '❄️ ¡VENTISCA DOBLE!' : `❄️ ${getPlayerMeta(user).name}: ¡HIELO!`);
     } else if (type === 'speed') {
       user.speed = 6.5; spawnConfetti(user.x, user.y - 40, ['#facc15', '#38bdf8', '#ffffff']);
       spawnFloatText(user.x, user.y - 96, '⚡ TURBO!', '#facc15', 32);
@@ -787,9 +788,10 @@
       return { greenHalf: sp.greenHalf, yellowHalf: sp.yellowHalf, speed: sp.speed, flightT: sp.flightT, label: sp.diffLabel, is3: true };
     }
     const frac = Math.abs(player.x - targetHoopX) / Math.max(1, W);
-    if (frac < 0.28) return { greenHalf: 0.22, yellowHalf: 0.36, speed: 0.95, flightT: 0.62, label: 'FÁCIL', is3: false };
-    else if (frac < 0.45) return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.25, flightT: 0.78, label: 'MEDIA', is3: false };
-    else return { greenHalf: 0.105, yellowHalf: 0.23, speed: 1.62, flightT: 0.98, label: '3PT', is3: true };
+    if (frac < 0.28) return { greenHalf: 0.22, yellowHalf: 0.36, speed: 1.05, flightT: 0.62, label: 'FÁCIL', is3: false };
+    else if (frac < 0.45) return { greenHalf: 0.16, yellowHalf: 0.30, speed: 1.48, flightT: 0.78, label: 'MEDIA', is3: false };
+    else if (frac < 0.58) return { greenHalf: 0.105, yellowHalf: 0.22, speed: 2.05, flightT: 0.98, label: '3PT', is3: true };
+    else return { greenHalf: 0.068, yellowHalf: 0.15, speed: 2.65, flightT: 1.14, label: 'DEEP 3!', is3: true };
   }
 
   // Steal, Teammate Pass, and Real Alley-Oop Lob in 2v2!
@@ -1661,10 +1663,14 @@
       ball.x = o.x + o.facing * 28; ball.y = o.y - 44 + Math.sin(performance.now() * 0.015) * 10; ball.rot += o.vx * dt * 0.03; ball.trail = [];
     } else {
       ball.trail.push({ x: ball.x, y: ball.y, rot: ball.rot }); if (ball.trail.length > 6) ball.trail.shift();
-      if (shotMode === 'freeze' && Math.random() < 0.85) {
-        snowFlakes.push({ x: ball.x + (Math.random() - 0.5) * 26, y: ball.y + (Math.random() - 0.5) * 18, vx: (Math.random() - 0.5) * 35, vy: 45 + Math.random() * 55, r: 2.5 + Math.random() * 3, life: 0.9 });
-      } else if (shotMode === 'fire' && Math.random() < 0.9) {
-        particles.push({ x: ball.x + (Math.random() - 0.5) * 22, y: ball.y + (Math.random() - 0.5) * 18, vx: (Math.random() - 0.5) * 50, vy: -60 - Math.random() * 70, size: 6 + Math.random() * 4, color: Math.random() < 0.5 ? '#fef08a' : '#ef4444', life: 0.35 });
+      const activeBallFx = shotMode !== 'normal' ? shotMode : (shotOwnerPlayer && shotOwnerPlayer.freeze > 0 ? 'freeze' : (shotOwnerPlayer && shotOwnerPlayer.fire > 0 ? 'fire' : (shotOwnerPlayer && shotOwnerPlayer.speed > 0 ? 'speed' : 'normal')));
+      if (activeBallFx === 'freeze') {
+        for (let k = 0; k < 2; k++) snowFlakes.push({ x: ball.x + (Math.random() - 0.5) * 34, y: ball.y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 45, vy: 45 + Math.random() * 65, r: 3 + Math.random() * 3.5, life: 1.05 });
+      } else if (activeBallFx === 'fire') {
+        for (let k = 0; k < 2; k++) particles.push({ x: ball.x + (Math.random() - 0.5) * 26, y: ball.y + (Math.random() - 0.5) * 22, vx: (Math.random() - 0.5) * 70, vy: -80 - Math.random() * 90, size: 7 + Math.random() * 5, color: Math.random() < 0.5 ? '#fef08a' : '#ef4444', life: 0.42 });
+      } else if (activeBallFx === 'speed') {
+        particles.push({ x: ball.x + (Math.random() - 0.5) * 28, y: ball.y + (Math.random() - 0.5) * 24, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.5) * 140, size: 5 + Math.random() * 4, color: Math.random() < 0.5 ? '#facc15' : '#38bdf8', life: 0.25 });
+        if (slomoTimer <= 0 && Math.abs(ball.x - rightHoopX()) < 175 && ball.y < hoopY() + 36 && ball.vy > 0) slomoTimer = 0.78;
       }
       const grav = alleyOopTarget ? 980 : 1100;
       if (shotMode === 'speed' && slomoTimer <= 0 && Math.abs(ball.x - rightHoopX()) < 135 && ball.y < hoopY() + 30 && ball.vy > 0) { slomoTimer = 0.72; }
@@ -2139,7 +2145,13 @@
     const isMoney = (gameType === '3pt' && contest.p1Money);
     const isHotBall = (p1.fire > 0 || p2.fire > 0 || (gameType === '3pt' && contest.p1Streak >= 2) || streak.p1 >= 2 || streak.p2 >= 2);
     if (!ball.owner && ball.trail.length > 0) ball.trail.forEach((tr, idx) => { drawBasketball(tr.x, tr.y, ball.r * (0.72 + idx * 0.05), tr.rot, isHotBall, (idx + 1) / (ball.trail.length + 2) * 0.38, 0, isMoney, buzzerShot); });
-    drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney, buzzerShot);
+    if (!ball.owner) {
+      const fxMode = shotMode !== 'normal' ? shotMode : (shotOwnerPlayer && shotOwnerPlayer.freeze > 0 ? 'freeze' : (shotOwnerPlayer && shotOwnerPlayer.fire > 0 ? 'fire' : (shotOwnerPlayer && shotOwnerPlayer.speed > 0 ? 'speed' : 'normal')));
+      if (fxMode === 'freeze') { ctx.save(); ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 7, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+      else if (fxMode === 'fire') { ctx.save(); ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 8, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+      else if (fxMode === 'speed') { ctx.save(); ctx.strokeStyle = '#facc15'; ctx.setLineDash([5, 4]); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 9, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    }
+        drawBasketball(ball.x, ball.y, ball.r, ball.rot, isHotBall, 1, ball.squash, isMoney, buzzerShot);
 
     drawHoopFront(leftHoopX(), hoopY(), 1, netSwingL, rimBounceL);
     drawHoopFront(rightHoopX(), hoopY(), -1, netSwingR, rimBounceR);
@@ -2244,7 +2256,8 @@
 
     ctx.save();
     ctx.translate(p.x, p.y - (p.h * scale) / 2 - runBob - endHop);
-    ctx.rotate(runTilt + endTilt + (p.dunkTilt || 0));
+    const celeb67Tilt = (mode === 'win' && winnerSide === sideKey && celebrate67Timer > 0) ? Math.sin(now * 0.015) * 0.16 : 0;
+    ctx.rotate(runTilt + endTilt + celeb67Tilt + (p.dunkTilt || 0));
     const dirFix = active.nativeDir || 1;
     ctx.scale(p.facing * dirFix * sx, sy);
 
@@ -2261,10 +2274,18 @@
     if (mode === 'win' && winnerSide) {
       ctx.save(); ctx.textAlign = 'center';
       if (winnerSide === sideKey && celebrate67Timer > 0) {
-        const bounce67 = Math.sin(now * 0.022) * 8;
-        ctx.font = '900 32px system-ui'; ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a';
-        ctx.strokeText('67 🙌', p.x, p.y - p.h * scale - endHop - 26 + bounce67);
-        ctx.fillStyle = '#facc15'; ctx.fillText('67 🙌', p.x, p.y - p.h * scale - endHop - 26 + bounce67);
+        const phase = now * 0.015;
+        const sway = Math.sin(phase) * 0.22;
+        const leftHandY = p.y - (p.h * scale) * 0.65 + Math.sin(phase) * 24;
+        const rightHandY = p.y - (p.h * scale) * 0.65 - Math.sin(phase) * 24;
+        ctx.save(); ctx.rotate(sway);
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x - 24 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 42 * scale, leftHandY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.x + 24 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 42 * scale, rightHandY); ctx.stroke();
+        ctx.font = '26px system-ui';
+        ctx.fillText('✋', p.x - 42 * scale, leftHandY);
+        ctx.fillText('✋', p.x + 42 * scale, rightHandY);
+        ctx.restore();
       } else {
         ctx.font = '26px system-ui'; ctx.fillText(winnerSide === sideKey ? '🏆' : '😞', p.x, p.y - p.h * scale - endHop - 18);
       }
