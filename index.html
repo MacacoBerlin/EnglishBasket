@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v35</title>
+  <title>Hoops Quest: World League v36</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v35</div>
+      <div class="title">HOOPS QUEST v36</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -479,6 +479,7 @@
   };
   const coachSprites = { p1: loadSprite('assets/coach_p1.png'), p2: loadSprite('assets/coach_p2.png') };
   const crowdSprites = { idle: loadSprite('assets/crowd_idle.png'), cheer: loadSprite('assets/crowd_cheer.png') };
+  const courtTex = loadSprite('assets/court.png');
 
   // --- Differentiated Audio ---
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
@@ -1980,7 +1981,12 @@
     drawPalm(W * 0.74, FLOOR_Y - 88, 105, 18); drawPalm(W * 0.92, FLOOR_Y - 80, 118, -20);
 
     ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
-    for (let x = 0; x < W; x += 26) { ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(x, FLOOR_Y - 22); ctx.lineTo(x, FLOOR_Y - 82); ctx.lineTo(x + 11, FLOOR_Y - 96); ctx.lineTo(x + 22, FLOOR_Y - 82); ctx.lineTo(x + 22, FLOOR_Y - 22); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    for (let x = 0; x < W; x += 26) {
+      const inLeftStand = x > W * 0.04 && x < W * 0.44;
+      const inRightStand = x > W * 0.56 && x < W * 0.96;
+      if (inLeftStand || inRightStand) continue;
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(x, FLOOR_Y - 22); ctx.lineTo(x, FLOOR_Y - 82); ctx.lineTo(x + 11, FLOOR_Y - 96); ctx.lineTo(x + 22, FLOOR_Y - 82); ctx.lineTo(x + 22, FLOOR_Y - 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2;
     for (let x = 0; x < W + 40; x += 36) { ctx.beginPath(); ctx.arc(x, FLOOR_Y - 18, 25, Math.PI, 0); ctx.fill(); ctx.stroke(); }
 
@@ -1994,20 +2000,51 @@
     ctx.fillStyle = '#64748b'; ctx.fillRect(0, FLOOR_Y - 4, W, 4);
     const cheeringNow = (cheerL > 0.1 || cheerR > 0.1 || (mode === 'win' && winnerSide === 'p1'));
     const activeCrowd = (cheeringNow && crowdSprites.cheer.loaded) ? crowdSprites.cheer : (crowdSprites.idle.loaded ? crowdSprites.idle : null);
-    if (activeCrowd) {
-      const cHop = cheeringNow ? Math.abs(Math.sin(nowSec * 16)) * 10 : Math.sin(nowSec * 3.2) * 2.5;
-      const cW = W * 0.92, cH = Math.min(138, (FLOOR_Y - 20) * 0.42);
-      const cX = (W - cW) * 0.5, cY = FLOOR_Y - 14 - cH - cHop;
-      ctx.save(); ctx.globalAlpha = matchPt ? 0.92 : 0.98;
-      ctx.drawImage(activeCrowd.img, cX, cY, cW, cH);
-      ctx.restore();
+    if (activeCrowd && activeCrowd.img.naturalWidth > 0) {
+      const cHop = cheeringNow ? Math.abs(Math.sin(nowSec * 16)) * 9 : Math.sin(nowSec * 3.2) * 2;
+      const aspect = activeCrowd.img.naturalWidth / activeCrowd.img.naturalHeight;
+      const standW = W * 0.41;
+      const standH = Math.min(190, Math.max(105, standW / aspect));
+      const drawStand = (sx) => {
+        ctx.save(); ctx.globalAlpha = matchPt ? 0.92 : 0.98;
+        // Subtle dark base rail behind bleachers to separate from green grass
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(sx, FLOOR_Y - 16 - standH * 0.72, standW, standH * 0.72);
+        ctx.drawImage(activeCrowd.img, sx, FLOOR_Y - 12 - standH - cHop, standW, standH);
+        ctx.restore();
+      };
+      drawStand(W * 0.03);
+      drawStand(W * 0.56);
     }
     drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
     drawSidelineBuddy(W * 0.80, coachSprites.p2, '#06b6d4', cheerR);
 
-    ctx.fillStyle = matchPt ? '#334155' : '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
     const courtH = H - FLOOR_Y;
-    ctx.fillStyle = matchPt ? '#1d4ed8' : '#2563eb';
+    if (courtTex.loaded) {
+      const pat = ctx.createPattern(courtTex.img, 'repeat');
+      ctx.fillStyle = pat || '#1e293b';
+      ctx.fillRect(0, FLOOR_Y, W, courtH + 60);
+    } else {
+      const asp = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
+      asp.addColorStop(0, matchPt ? '#1e293b' : '#334155');
+      asp.addColorStop(0.45, matchPt ? '#0f172a' : '#1e293b');
+      asp.addColorStop(1, '#0f172a');
+      ctx.fillStyle = asp;
+      ctx.fillRect(0, FLOOR_Y, W, courtH + 60);
+      // Subtle procedural asphalt grain streaks
+      ctx.save(); ctx.globalAlpha = 0.09; ctx.fillStyle = '#e2e8f0';
+      for (let gi = 0; gi < 90; gi++) {
+        const gx = ((gi * 97) % Math.max(1, W));
+        const gy = FLOOR_Y + ((gi * 43) % Math.max(1, courtH));
+        ctx.fillRect(gx, gy, (gi % 3 === 0 ? 4 : 2), 1.5);
+      }
+      ctx.restore();
+    }
+    // Painted keys with pro gradient
+    const keyG = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
+    keyG.addColorStop(0, matchPt ? 'rgba(29,78,216,0.92)' : 'rgba(37,99,235,0.9)');
+    keyG.addColorStop(1, 'rgba(30,58,138,0.92)');
+    ctx.fillStyle = keyG;
     ctx.beginPath(); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(W * 0.21, FLOOR_Y); ctx.lineTo(W * 0.16, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(W, FLOOR_Y); ctx.lineTo(W * 0.79, FLOOR_Y); ctx.lineTo(W * 0.84, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
@@ -2238,6 +2275,11 @@
     }
 
     ctx.fillStyle = `rgba(0,0,0,${0.30 * shScale})`; ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 4, 32 * shScale * scale, 8 * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
+    // Subtle court reflection beneath player's feet
+    ctx.save(); ctx.globalAlpha = 0.14 * shScale;
+    ctx.fillStyle = meta.color || '#38bdf8';
+    ctx.beginPath(); ctx.ellipse(p.x, FLOOR_Y + 11, 24 * shScale * scale, 10 * shScale * scale, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
     let endHop = 0, endSquashY = 1, endTilt = 0;
     if (mode === 'win' && winnerSide) {
