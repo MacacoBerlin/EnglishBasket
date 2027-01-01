@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v36</title>
+  <title>Hoops Quest: World League v37</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v36</div>
+      <div class="title">HOOPS QUEST v37</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -460,12 +460,14 @@
   const isaSprites = {
     idle: loadSprite('assets/player.png', updateAssetWarn, 1),
     run:  loadSprite('assets/player_run.png', null, 1),
-    jump: loadSprite('assets/player_jump.png', null, 1)
+    jump: loadSprite('assets/player_jump.png', null, 1),
+    win67: loadSprite('assets/player_67.png', null, 1)
   };
   const daniSprites = {
     idle: loadSprite('assets/player2.png', updateAssetWarn, 1),
     run:  loadSprite('assets/player2_run.png', null, 1),
-    jump: loadSprite('assets/player2_jump.png', null, 1)
+    jump: loadSprite('assets/player2_jump.png', null, 1),
+    win67: loadSprite('assets/player2_67.png', null, 1)
   };
   const lebronSprites = {
     idle: loadSprite('assets/rival.png', null, 1),
@@ -2021,9 +2023,7 @@
 
     const courtH = H - FLOOR_Y;
     if (courtTex.loaded) {
-      const pat = ctx.createPattern(courtTex.img, 'repeat');
-      ctx.fillStyle = pat || '#1e293b';
-      ctx.fillRect(0, FLOOR_Y, W, courtH + 60);
+      ctx.drawImage(courtTex.img, 0, FLOOR_Y, W, courtH);
     } else {
       const asp = ctx.createLinearGradient(0, FLOOR_Y, 0, H);
       asp.addColorStop(0, matchPt ? '#1e293b' : '#334155');
@@ -2308,7 +2308,8 @@
     const runTilt = isRunning ? Math.sign(p.vx) * 0.06 : 0;
 
     let active = spriteSet.idle;
-    if ((!p.grounded || (mode === 'win' && winnerSide === sideKey && endHop > 8)) && spriteSet.jump.loaded) active = spriteSet.jump;
+    if (mode === 'win' && winnerSide === sideKey && spriteSet.win67 && spriteSet.win67.loaded) active = spriteSet.win67;
+    else if ((!p.grounded || (mode === 'win' && winnerSide === sideKey && endHop > 8)) && spriteSet.jump.loaded) active = spriteSet.jump;
     else if (isRunning && spriteSet.run.loaded) active = (Math.floor(p.runPhase / 2.2) % 2 === 0) ? spriteSet.run : spriteSet.idle;
 
     let sx = scale, sy = (1 + breath) * endSquashY * scale;
@@ -2334,13 +2335,15 @@
     if (mode === 'win' && winnerSide) {
       ctx.save(); ctx.textAlign = 'center';
       if (winnerSide === sideKey) {
-        const phase = now * 0.016;
-        const leftHandY = p.y - (p.h * scale) * 0.72 + Math.sin(phase) * 22;
-        const rightHandY = p.y - (p.h * scale) * 0.72 - Math.sin(phase) * 22;
-        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(p.x - 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 38 * scale, leftHandY); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(p.x + 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 38 * scale, rightHandY); ctx.stroke();
-        ctx.font = '24px system-ui'; ctx.fillText('🙌', p.x, p.y - p.h * scale - endHop - 22);
+        if (!(spriteSet.win67 && spriteSet.win67.loaded)) {
+          const phase = now * 0.016;
+          const leftHandY = p.y - (p.h * scale) * 0.72 + Math.sin(phase) * 22;
+          const rightHandY = p.y - (p.h * scale) * 0.72 - Math.sin(phase) * 22;
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x - 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 38 * scale, leftHandY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p.x + 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 38 * scale, rightHandY); ctx.stroke();
+          ctx.font = '24px system-ui'; ctx.fillText('🙌', p.x, p.y - p.h * scale - endHop - 22);
+        }
       } else if (sideKey === 'p2') {
         // Animated crying streams/tears only for defeated CPU (LeBron / Jordan)
         const eyeY = p.y - (p.h * scale) * 0.78;
