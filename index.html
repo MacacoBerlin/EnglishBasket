@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Hoops Quest: World League v34</title>
+  <title>Hoops Quest: World League v35</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -242,7 +242,7 @@
 
   <div class="overlay" id="menuOverlay">
     <div class="card">
-      <div class="title">HOOPS QUEST v34</div>
+      <div class="title">HOOPS QUEST v35</div>
       <div class="subtitle">World League • Isa #33 &amp; Dani #17 vs LeBron #99 &amp; Jordan #23</div>
       <div class="record-row">
         <div class="record-badge" id="recIsaBadge">🏆 3PT ISA: 0</div>
@@ -478,6 +478,7 @@
     jump: loadSprite('assets/jordan_jump.png', null, -1)
   };
   const coachSprites = { p1: loadSprite('assets/coach_p1.png'), p2: loadSprite('assets/coach_p2.png') };
+  const crowdSprites = { idle: loadSprite('assets/crowd_idle.png'), cheer: loadSprite('assets/crowd_cheer.png') };
 
   // --- Differentiated Audio ---
   let audioCtx = null, noiseBuf = null, sfxOn = true, beatOn = false, beatTimer = null;
@@ -1991,22 +1992,17 @@
 
     ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, FLOOR_Y - 16, W, 16);
     ctx.fillStyle = '#64748b'; ctx.fillRect(0, FLOOR_Y - 4, W, 4);
-    const crowdColors = ['#ef4444', '#facc15', '#38bdf8', '#22c55e', '#f97316', '#a855f7'];
-    for (let i = 0; i < 7; i++) {
-      const fx = W * (0.07 + i * 0.052);
-      const hop = cheerL > 0 ? Math.abs(Math.sin(nowSec * 18 + i)) * 14 * cheerL : 0;
-      ctx.fillStyle = crowdColors[i % crowdColors.length]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(fx, FLOOR_Y - 28 - hop, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillRect(fx - 6, FLOOR_Y - 20 - hop, 12, 12);
+    const cheeringNow = (cheerL > 0.1 || cheerR > 0.1 || (mode === 'win' && winnerSide === 'p1'));
+    const activeCrowd = (cheeringNow && crowdSprites.cheer.loaded) ? crowdSprites.cheer : (crowdSprites.idle.loaded ? crowdSprites.idle : null);
+    if (activeCrowd) {
+      const cHop = cheeringNow ? Math.abs(Math.sin(nowSec * 16)) * 10 : Math.sin(nowSec * 3.2) * 2.5;
+      const cW = W * 0.92, cH = Math.min(138, (FLOOR_Y - 20) * 0.42);
+      const cX = (W - cW) * 0.5, cY = FLOOR_Y - 14 - cH - cHop;
+      ctx.save(); ctx.globalAlpha = matchPt ? 0.92 : 0.98;
+      ctx.drawImage(activeCrowd.img, cX, cY, cW, cH);
+      ctx.restore();
     }
-    for (let i = 0; i < 7; i++) {
-      const fx = W * (0.58 + i * 0.052);
-      const hop = cheerR > 0 ? Math.abs(Math.sin(nowSec * 18 + i)) * 14 * cheerR : 0;
-      ctx.fillStyle = crowdColors[(i + 2) % crowdColors.length]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(fx, FLOOR_Y - 28 - hop, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillRect(fx - 6, FLOOR_Y - 20 - hop, 12, 12);
-    }
-        drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
+    drawSidelineBuddy(W * 0.20, coachSprites.p1, '#ef4444', cheerL);
     drawSidelineBuddy(W * 0.80, coachSprites.p2, '#06b6d4', cheerR);
 
     ctx.fillStyle = matchPt ? '#334155' : '#475569'; ctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y + 60);
@@ -2303,13 +2299,25 @@
         ctx.beginPath(); ctx.moveTo(p.x - 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x - 38 * scale, leftHandY); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(p.x + 22 * scale, p.y - (p.h * scale) * 0.52); ctx.lineTo(p.x + 38 * scale, rightHandY); ctx.stroke();
         ctx.font = '24px system-ui'; ctx.fillText('🙌', p.x, p.y - p.h * scale - endHop - 22);
-      } else {
-        // Loser 'L' gesture on forehead!
-        const lx = p.x + p.facing * 18 * scale;
-        const ly = p.y - (p.h * scale) * 0.86;
-        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(lx, ly - 18); ctx.lineTo(lx, ly + 4); ctx.lineTo(lx + 14 * p.facing, ly + 4); ctx.stroke();
-        ctx.font = '22px system-ui'; ctx.fillText('😞', p.x, p.y - p.h * scale - endHop - 26);
+      } else if (sideKey === 'p2') {
+        // Animated crying streams/tears only for defeated CPU (LeBron / Jordan)
+        const eyeY = p.y - (p.h * scale) * 0.78;
+        const dropProg = (now * 0.0045) % 1;
+        [-11 * scale, 9 * scale].forEach((ox, idx) => {
+          const sx = p.x + ox;
+          const streamLen = 18 + ((idx * 7 + Math.floor(now * 0.01)) % 12);
+          const grad = ctx.createLinearGradient(sx, eyeY, sx, eyeY + streamLen + 26);
+          grad.addColorStop(0, 'rgba(125, 211, 252, 0.95)');
+          grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.strokeStyle = grad; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(sx, eyeY); ctx.lineTo(sx + p.facing * 2, eyeY + streamLen + dropProg * 14); ctx.stroke();
+          for (let d = 0; d < 3; d++) {
+            const t = (dropProg + d * 0.33) % 1;
+            const dy = eyeY + 8 + t * (FLOOR_Y - eyeY - 6);
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.9)';
+            ctx.beginPath(); ctx.ellipse(sx + p.facing * 2, dy, 2.4, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        });
       }
       ctx.restore();
     }
